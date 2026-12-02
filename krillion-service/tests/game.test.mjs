@@ -253,3 +253,45 @@ test('archive scores exact compressed past puzzle as unranked practice and prese
     const replay=await s.call('/api/start',{archiveDate:date},headers);assert.notEqual(replay.body.runId,id);assert.equal(replay.body.score,0);
   }finally{s.env.DB.close();}
 });
+
+
+test('retired reveal endpoint uses live questions, recovers sample daily slot and publishes checked score',async()=>{
+ const s=service(),date=etDate(),originalFetch=globalThis.fetch;
+ const sample=await s.call('/api/start',{}),token=sample.body.playerToken;
+ const today={date,dayNumber:139,prompts:DEMO.prompts.map((p,i)=>({id:p.id,text:'Current question '+i}))};
+ let published=0,submissions=0;
+ s.env.ACCOUNTS_DB={prepare:q=>({bind:(...args)=>({first:async()=>({id:'test-user'}),run:async()=>{published++;assert.equal(args[3],420);}})})};
+ globalThis.fetch=async(url,options)=>{
+  if(String(url).includes('/reveal?'))return new Response('Gone',{status:404});
+  if(String(url).endsWith('/api/today'))return Response.json(today);
+  const data=JSON.parse(options.body);assert.equal(data.playerId,data.runId);assert.equal(data.date,date);submissions++;
+  return Response.json({accepted:true,answer:'Verified answer',tier:'rare',score:60});
+ };
+ try{
+  s.env.REFERENCE_SYNC='true';await syncPuzzle(s.env,date);
+  const recovered=await s.call('/api/start',{}, {'X-Krillion-Player':token});assert.notEqual(recovered.body.runId,sample.body.runId);assert.equal(recovered.body.sample,false);
+  assert.equal((await s.env.DB.prepare('SELECT mode FROM runs WHERE id=?').bind(sample.body.runId).first()).mode,'practice');
+  const headers={'X-Wacky-Krillion-Ticket':'a'.repeat(64)},started=await s.call('/api/start',{},headers);
+  for(let round=0;round<7;round++){
+   const answer=await s.call('/api/answer',{runId:started.body.runId,round,answer:'Test answer'},headers);assert.equal(answer.status,200);assert.equal(answer.body.result.score,60);
+   if(round<6)await s.call('/api/next',{runId:started.body.runId},headers);else assert.equal(answer.body.state.ranked,true);
+  }
+  assert.equal(submissions,7);assert.ok(published>0);
+  const review=await s.call('/api/review?run='+started.body.runId,undefined,headers);assert.equal(review.status,200);assert.equal(review.body.partial,true);assert.equal(review.body.prompts[0].answers[0].answer,'Verified answer');
+ }finally{globalThis.fetch=originalFetch;s.env.DB.close();}
+});
+
+test('production refuses fallback daily questions and failed answer checks never record a score',async()=>{
+ const s=service(),originalFetch=globalThis.fetch,date=etDate();
+ try{
+  s.env.LOCAL_DEVELOPMENT='false';
+  assert.equal((await s.call('/api/today')).status,503);assert.equal((await s.call('/api/start',{})).status,503);
+  globalThis.fetch=async url=>String(url).includes('/reveal?')?new Response('',{status:404}):Response.json({date,dayNumber:139,prompts:DEMO.prompts.map(({id,text})=>({id,text}))});
+  await syncPuzzle(s.env,date);s.env.LOCAL_DEVELOPMENT='true';const start=await s.call('/api/start',{});
+  globalThis.fetch=async()=>new Response('Unavailable',{status:503});
+  const answer=await s.call('/api/answer',{runId:start.body.runId,round:0,answer:'Anything'});assert.equal(answer.status,503);
+  const state=await s.call('/api/state?run='+start.body.runId);assert.equal(state.body.round,0);assert.equal(state.body.results.length,0);
+  globalThis.fetch=async()=>Response.json({accepted:true,answer:'Forged score',tier:'rare',score:700});
+  assert.equal((await s.call('/api/answer',{runId:start.body.runId,round:0,answer:'Anything'})).status,503);
+ }finally{globalThis.fetch=originalFetch;s.env.DB.close();}
+});

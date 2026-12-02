@@ -47,14 +47,28 @@ export async function decodePuzzle(content) {
   const bytes = content instanceof ArrayBuffer ? new Uint8Array(content) : content instanceof Uint8Array ? content : new Uint8Array(content);
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 }
+export function liveReference(today,date) {
+  if(today?.date!==date || !Number.isInteger(today.dayNumber) || today.prompts?.length!==7 || today.prompts.some((p,i)=>p.id!==`p${i+1}` || typeof p.text!=='string' || !p.text.trim())) throw new Error('Invalid daily question response');
+  return {date,dayNumber:today.dayNumber,source:'Live daily questions from krillion.io',grading:'reference-api',prompts:today.prompts.map(({id,text})=>({id,text,answers:[]}))};
+}
+export async function gradeReference(puzzle,prompt,run,answer,previewCorrection) {
+  const response=await fetch('https://krillion.io/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),body:JSON.stringify({date:puzzle.date,promptId:prompt.id,answer,previewCorrection,playerId:run.id,runId:run.id})});
+  if(!response.ok)throw new Error('Answer service unavailable');
+  const result=await response.json();
+  if(typeof result.correction==='string' && result.correction.trim())return {answer:result.correction,correction:true};
+  if(result.accepted===false)return null;
+  if(result.accepted!==true || !Object.hasOwn(TIERS,result.tier) || typeof result.answer!=='string' || !result.answer.trim() || (result.score!==undefined && result.score!==TIERS[result.tier].score))throw new Error('Invalid answer service response');
+  return {answer:result.answer,tier:result.tier,quip:typeof result.quip==='string'?result.quip:null};
+}
 export async function syncPuzzle(env, date = etDate()) {
   const cache=puzzleCache(env);
   const [t, r] = await Promise.all([
     fetch('https://krillion.io/api/today', { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'OpenKrillion/1.0 (+https://openkrillion.com/about)' } }),
     fetch(`https://krillion.io/api/reveal?date=${date}`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'OpenKrillion/1.0 (+https://openkrillion.com/about)' } }),
   ]);
-  if (!t.ok || !r.ok) throw new Error('Reference service unavailable');
-  const puzzle = validateReference(await t.json(), await r.json(), date);
+  if (!t.ok || (!r.ok && r.status!==404 && r.status!==410)) throw new Error('Reference service unavailable');
+  const today=await t.json();
+  const puzzle = r.ok ? validateReference(today, await r.json(), date) : liveReference(today,date);
   const content = await encodePuzzle(puzzle);
   // Pin fallback dives created by an older Worker after the migration backfill,
   // in the same transaction that replaces that date's sample puzzle.
@@ -127,7 +141,11 @@ async function api(request, env, url) {
     const rows = await env.DB.prepare(archiveRows).bind(date).all();
     return json({ today: date, dates: rows.results.filter(row => validPuzzleDate(row.date)) });
   }
-  if (request.method === 'GET' && path === '/api/today') return json(promptDTO(await puzzleFor(env, date)));
+  if (request.method === 'GET' && path === '/api/today') {
+    const puzzle=await puzzleFor(env,date);
+    if(puzzle.sample && env.LOCAL_DEVELOPMENT!=='true')return fail('Today’s questions are temporarily unavailable. Please try again shortly.',503);
+    return json(promptDTO(puzzle));
+  }
   if (request.method === 'GET' && path === '/api/health') return json({ ok: true, name: SITE.name, database: !!(await env.DB.prepare('SELECT 1 AS ok').first()), storage: !!env.BUCKET });
   if (request.method === 'GET' && path === '/api/state') {
     const run = await ownRun(env, url.searchParams.get('run'), player);
@@ -142,7 +160,7 @@ async function api(request, env, url) {
     const others = population.filter(p => p.id !== run.id);
     const dist = Array.from({ length: 71 }, () => 0);
     others.forEach(p => dist[Math.min(70, Math.floor(p.score / 10))]++);
-    return json({ prompts: puzzle.prompts.map(p => ({ ...p, answers: p.answers.map(a => ({ ...a, score: TIERS[a.tier].score })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 5 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
+    return json({ partial: puzzle.grading==='reference-api', prompts: puzzle.prompts.map((p,i) => ({ ...p, answers: (puzzle.grading==='reference-api' ? own.results.filter(r=>r.round===i && r.answer).map(r=>({answer:r.answer,tier:r.tier})) : p.answers).map(a => ({ ...a, score: TIERS[a.tier].score })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 5 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
   }
   if (request.method !== 'POST') return fail('Unknown endpoint.', 404);
   if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) return fail('Cross-origin requests are not accepted.', 403);
@@ -163,8 +181,15 @@ async function api(request, env, url) {
     }
     const id = player || crypto.randomUUID(), mode = archive || data.practice === true ? 'practice' : 'daily';
     let run = mode === 'daily' ? await env.DB.prepare("SELECT * FROM runs WHERE player=? AND date=? AND mode='daily'").bind(id, runDate).first() : null;
+    const currentPuzzle=archivePuzzle || await puzzleFor(env,runDate);
+    if(currentPuzzle.sample && env.LOCAL_DEVELOPMENT!=='true')return fail('Today’s questions are temporarily unavailable. Please try again shortly.',503);
+    // Keep old sample answers as practice, freeing the daily slot for the real puzzle.
+    if(run && currentPuzzle.grading==='reference-api' && (await runPuzzle(env,run)).sample){
+      await env.DB.prepare("UPDATE runs SET mode='practice' WHERE id=? AND mode='daily'").bind(run.id).run();
+      run=null;
+    }
     if (!run) {
-      const puzzle = archivePuzzle || await puzzleFor(env, runDate); await saveSample(env, puzzle);
+      const puzzle = currentPuzzle; await saveSample(env, puzzle);
       const rid = crypto.randomUUID();
       // Real archive runs reuse the persisted date snapshot, like real daily
       // runs, rather than duplicating a multi-megabyte answer bank per attempt.
@@ -202,7 +227,13 @@ async function api(request, env, url) {
     // A small network grace period applies only to the client's timed submission.
     // A late manual request cannot revive an expired answer window.
     const timely = !late || (data.timeout === true && Date.now() <= run.round_start + ROUND_MS + 1500);
-    const match = raw && timely ? matchAnswer(raw,prompt.answers) : null;
+    let match=null;
+    if(raw && timely){
+      if(puzzle.grading==='reference-api'){
+        try{match=await gradeReference(puzzle,prompt,run,raw,data.confirm!==true && !data.timeout && data.previewCorrection!==false);}
+        catch{ return fail('Answer checking is temporarily unavailable. Your answer has not been scored. Please retry.',503); }
+      }else match=matchAnswer(raw,prompt.answers);
+    }
     if (!match && raw && !late && !data.timeout) return json({ rejected: true, message: `“${raw}”: no echo. try again` });
     if (match?.correction && data.confirm !== true && !late && !data.timeout && data.previewCorrection !== false) return json({ correction: match.answer, original: raw });
     const result = { round: run.next_round, rawAnswer: raw || null, answer: match?.answer || null, tier: match?.tier || null, score: match ? TIERS[match.tier].score : 0, quip: match?.quip || null, promptText: prompt.text };
