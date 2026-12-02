@@ -9,7 +9,7 @@
   const warning = document.querySelector('#appearance-notice');
   // Apply the owner's new default once per browser; later choices remain saved.
   const resetKey = key + '.reset';
-  const resetVersion = '2026-11-09-music-rainbow';
+  const resetVersion = '2026-12-01-holiday-presents';
   function read() {
     try {
       if (localStorage.getItem(resetKey) !== resetVersion) {
