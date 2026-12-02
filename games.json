@@ -1,97 +1,102 @@
 [
   {
+    "id": "noomiclone",
+    "title": "NoomiClone",
+    "url": "library/imported-20261202/noomiclone.html",
+    "source": "user-upload"
+  },
+  {
+    "id": "castlecrashers",
+    "title": "Castle Crashers",
+    "url": "library/imported-20261202/castle-crashers.html",
+    "source": "user-upload"
+  },
+  {
+    "id": "muddyheights",
+    "title": "Muddy Heights",
+    "url": "library/imported-20261202/muddy-heights.html",
+    "source": "user-upload"
+  },
+  {
     "id": "wackyphone",
     "title": "Wacky Phone",
     "url": "library/wacky-phone/index.html",
     "source": "original",
-    "online": true,
-    "collection": "new"
+    "online": true
   },
   {
     "id": "minecraftrustedition",
     "title": "Minecraft Rust Edition",
     "url": "library/imported-20261115/minecraft-rust-edition.html",
     "source": "user-upload",
-    "online": true,
-    "collection": "new"
+    "online": true
   },
   {
     "id": "pleasedonttouchanything3d",
     "title": "Please, Don't Touch Anything 3D",
     "url": "library/imported-20261115/please-dont-touch-anything-3d.html",
-    "source": "user-upload",
-    "collection": "new"
+    "source": "user-upload"
   },
   {
     "id": "bloonstd6",
     "title": "Bloons TD 6",
     "url": "library/imported-20261115/bloons-td-6.html",
-    "source": "user-upload",
-    "collection": "new"
+    "source": "user-upload"
   },
   {
     "id": "noimnotahuman",
     "title": "No, I'm Not a Human",
     "url": "library/imported-20261115/no-im-not-a-human.html",
-    "source": "user-upload",
-    "collection": "new"
+    "source": "user-upload"
   },
   {
     "id": "thestanleyparableultradeluxe",
     "title": "The Stanley Parable: Ultra Deluxe",
     "url": "library/imported-20261115/the-stanley-parable-ultra-deluxe.html",
-    "source": "user-upload",
-    "collection": "new"
+    "source": "user-upload"
   },
   {
     "id": "backyardbaseball97",
     "title": "Backyard Baseball '97",
     "url": "library/imported-20261115/backyard-baseball-97.html",
-    "source": "user-upload",
-    "collection": "new"
+    "source": "user-upload"
   },
   {
     "id": "cssurf",
     "title": "CS Surf",
     "url": "library/imported-20261109/cs-surf.html",
-    "source": "user-upload",
-    "collection": "new"
+    "source": "user-upload"
   },
   {
     "id": "poople",
     "title": "Poople",
     "url": "https://pooplegame.com/",
-    "source": "external",
-    "collection": "new"
+    "source": "external"
   },
   {
     "id": "krillion",
     "title": "Krillion",
     "url": "https://bens-wacky-krillion.mr-ellis1009.workers.dev/",
     "source": "external",
-    "online": true,
-    "collection": "new"
+    "online": true
   },
   {
     "id": "leafblowerrevolution",
     "title": "Leaf Blower Revolution",
     "url": "library/bundled/leafblowerrevolution/index.html",
-    "source": "bundled",
-    "collection": "new"
+    "source": "bundled"
   },
   {
     "id": "fnafintothepit",
     "title": "Five Nights at Freddy’s: Into the Pit",
     "url": "library/bundled/fnafintothepit/index.html",
-    "source": "bundled",
-    "collection": "new"
+    "source": "bundled"
   },
   {
     "id": "roam0120",
     "title": "ROAM0120",
     "url": "library/bundled/roam0120/index.html",
-    "source": "bundled",
-    "collection": "new"
+    "source": "bundled"
   },
   {
     "id": "horseygame",
