@@ -21,7 +21,7 @@
  function resize(){
   w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
-  const baseCount=effect==='matrix'?Math.ceil(w/34):effect==='constellation'?65:effect==='casino'?38:effect==='cherry-blossom'?60:effect==='halloween'?24:150;
+  const baseCount=effect==='matrix'?Math.ceil(w/34):effect==='constellation'?65:effect==='presents'?36:effect==='casino'?38:effect==='cherry-blossom'?60:effect==='halloween'?24:150;
   points=Array.from({length:Math.round(baseCount*amount)},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random(),speed:12+Math.random()*22,phase:Math.random()*6.28,vx:0,vy:0}));
   gas=Array.from({length:Math.round(7*amount)},()=>({x:Math.random()*w,y:Math.random()*h,radius:Math.min(w,h)*(.22+Math.random()*.24),phase:Math.random()*6.28,vx:0,vy:0}));
   draw(0);
@@ -83,10 +83,10 @@
     dot(x,y,.5+p.z*1.25,.18+p.z*.5);
    });
   }
-  if(['casino','cherry-blossom','halloween'].includes(effect)){
+  if(['casino','cherry-blossom','halloween','presents'].includes(effect)){
    points.forEach((p,i)=>{selectPalette(i);
     const size=(.65+p.z*.65)*(effect==='halloween'?.6:1);
-    if(effect==='casino'){
+    if(effect==='casino'||effect==='presents'){
      p.y+=dt*(p.speed+18);p.x+=Math.sin(time*.6+p.phase)*dt*6;
      if(p.y>h+45){p.y=-45;p.x=Math.random()*w;}
     }else{
@@ -96,7 +96,15 @@
      if(p.y < -45)p.y=h+30;if(p.y>h+45)p.y=-30;
     }
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(size,size);ctx.globalAlpha=Math.min(1,(.45)*(light?1.65:1));
-    if(effect==='casino'){
+    if(effect==='presents'){
+     ctx.rotate(Math.sin(time*.65+p.phase)*.32+p.phase*.12);
+     const ribbon=light?ink:highlight;
+     ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-13,-8,26,23,2);ctx.fill();
+     ctx.fillStyle=ink;ctx.globalAlpha*=.35;ctx.fillRect(7,-7,6,22);ctx.globalAlpha/=.35;
+     ctx.fillStyle=ribbon;ctx.fillRect(-2,-8,4,23);ctx.fillRect(-13,1,26,4);
+     ctx.fillStyle=color;ctx.fillRect(-15,-12,30,6);ctx.fillStyle=ribbon;ctx.fillRect(-2,-12,4,6);
+     ctx.strokeStyle=ribbon;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-12);ctx.bezierCurveTo(-18,-14,-9,-28,0,-12);ctx.bezierCurveTo(9,-28,18,-14,0,-12);ctx.stroke();
+    }else if(effect==='casino'){
      ctx.rotate(p.phase+time*.25);
      const detailColor=light?ink:highlight;
      if(i%3!==0){

@@ -779,3 +779,5 @@ body.ai-open #theme-canvas,body.ai-open #snow{
 :root[data-background=violet]{--page:#120b21;--surface:#20152f;--panel:#1a1129ed;--line:#49345e;--muted:#bdb0ce}
 .background-sample.violet{background-color:#392052}
 .effect-sample.audio-bars{background:linear-gradient(var(--accent),var(--accent)) center/100% 1px no-repeat,repeating-linear-gradient(90deg,transparent 0 3px,var(--accent) 3px 5px,transparent 5px 8px);clip-path:polygon(0 44%,12% 32%,24% 12%,38% 38%,50% 0,62% 30%,76% 17%,88% 36%,100% 44%,100% 56%,88% 64%,76% 83%,62% 70%,50% 100%,38% 62%,24% 88%,12% 68%,0 56%)}
+
+.effect-sample.presents{display:grid;place-items:center;color:var(--accent-text,var(--accent))}

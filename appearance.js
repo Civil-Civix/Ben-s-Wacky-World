@@ -2,7 +2,7 @@
 (() => {
   const key = 'bens-wacky-world.appearance.v1';
   const defaults = {background:'obsidian',accent:'RAINBOW',effect:'audio-bars',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FA578C',accentMode:'single'};
-  const effects = ['none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
+  const effects = ['presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
   const backgrounds = ['midnight','obsidian','slate','mocha','moss','crimson','violet','snow'];
   const root = document.documentElement;
   const layer = document.querySelector('#snow');
