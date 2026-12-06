@@ -1,5 +1,50 @@
 [
   {
+    "id": "battlecats",
+    "title": "The Battle Cats",
+    "url": "https://alexboops.github.io/battle-cats-port/",
+    "source": "external",
+    "collection": "new",
+    "openInNewTab": true
+  },
+  {
+    "id": "pvzfusion",
+    "title": "PVZ Fusion",
+    "url": "https://alexboops.github.io/PVZF-Port/",
+    "source": "external",
+    "collection": "new",
+    "openInNewTab": true
+  },
+  {
+    "id": "rocketleagueweb",
+    "title": "Rocket League (Web Port)",
+    "url": "library/imported-20261205/rocketleague/index.html",
+    "source": "external",
+    "collection": "new",
+    "openInNewTab": true
+  },
+  {
+    "id": "pvzfusionlegacy",
+    "title": "PVZ Fusion (Legacy)",
+    "url": "library/imported-20261205/pvzfusion-legacy/index.html",
+    "source": "external",
+    "collection": "new"
+  },
+  {
+    "id": "manfromthewindow2",
+    "title": "The Man from the Window 2",
+    "url": "https://alexboops.github.io/the-man-from-the-window-2-web/",
+    "source": "external",
+    "collection": "new"
+  },
+  {
+    "id": "pokemonperdition",
+    "title": "Pokepasta Perdition",
+    "url": "https://alexboops.github.io/Pokemon-Periditon/",
+    "source": "external",
+    "collection": "new"
+  },
+  {
     "id": "noomiclone",
     "title": "NoomiClone",
     "url": "library/imported-20261202/noomiclone.html",

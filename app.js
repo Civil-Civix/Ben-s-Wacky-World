@@ -168,6 +168,12 @@ function cleanGameOverlays(frame){
 }
 function loadGame() {
   clearTimeout(loadTimer); status.hidden = true;
+  if(currentGame.openInNewTab){
+    const panel=document.createElement('div');panel.style.cssText='display:grid;place-content:center;gap:18px;text-align:center;padding:32px;height:100%;box-sizing:border-box';
+    const note=document.createElement('p');note.textContent=currentGame.title+' needs its own tab to run. Your Wacky World tab will stay open.';
+    const link=document.createElement('a');link.href=currentGame.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Play '+currentGame.title;link.style.cssText='color:var(--accent);font-size:20px;font-weight:700';
+    panel.append(note,link);stage.replaceChildren(panel);link.focus();return;
+  }
   const frame = document.createElement('iframe');
   frame.title = currentGame.title;
   frame.allow = 'autoplay; fullscreen; gamepad; clipboard-write';
