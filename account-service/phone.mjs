@@ -1,7 +1,8 @@
+import {inappropriate} from '../moderation.mjs';
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const roomCode=value=>String(value||'').trim().toUpperCase();
 export async function phone({request,url,env,me,now,body,fail,json}){
- const path=url.pathname,actor={id:me.id,username:me.username,owner:!!me.owner};
+ const path=url.pathname,actor={id:me.id,username:inappropriate(me.username)?'Player':me.username,owner:!!me.owner};
  const objectBody=async(request,max)=>{const value=await body(request,max);if(!value||typeof value!=='object'||Array.isArray(value))fail(400,'Invalid request.');return value;};
  if(path==='/phone/me'&&request.method==='GET')return json({user:{id:me.id,username:me.username}});
  const budget=async(kind,max)=>{const bucket=Math.floor(now/3600000);const row=await env.DB.prepare('INSERT INTO phone_limits(user_id,kind,bucket,count) VALUES(?,?,?,1) ON CONFLICT(user_id,kind) DO UPDATE SET bucket=excluded.bucket,count=CASE WHEN phone_limits.bucket=excluded.bucket THEN phone_limits.count+1 ELSE 1 END WHERE phone_limits.bucket<>excluded.bucket OR phone_limits.count<? RETURNING count').bind(me.id,kind,bucket,max).first();if(!row)fail(429,'Please wait before trying again.');};

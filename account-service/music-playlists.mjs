@@ -1,3 +1,4 @@
+import {inappropriate} from '../moderation.mjs';
 import catalogue from '../music-library.json' with {type:'json'};
 const songs=new Set(catalogue.tracks.map(t=>t.id));
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -25,6 +26,7 @@ export async function musicPlaylists({request,url,env,me,now,body,fail,json,vali
  const cover=data.cover??'';
  if(typeof cover!=='string'||cover.length>50000)fail(400,'Playlist photo is too large.');
  if(cover){if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(cover))fail(400,'Use a JPEG playlist photo.');const raw=Uint8Array.from(atob(cover.slice(23)),c=>c.charCodeAt(0));if(!validJPEG(raw,256))fail(400,'Invalid playlist photo.');}
+ if(inappropriate(data.name))fail(400,'Please choose a different playlist name.');
  const values={name:data.name.trim(),tracks:JSON.stringify([...new Set(data.tracks)]),cover,updated:now,owner_id:me.id};
  if(request.method==='POST'){
   if(id||!uuid.test(data.clientId||''))fail(400,'Invalid playlist.');

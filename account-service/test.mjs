@@ -23,6 +23,7 @@ async function req(path,method='GET',data,extra={},bindings=env){
  return {status:response.status,data:await response.json(),cookie:response.headers.get('Set-Cookie'),headers:response.headers};
 }
 assert.equal((await req('/me')).status,401);
+assert.equal((await req('/signup','POST',{username:'H1tler',password:'test-password-only',noRecovery:true})).status,400);
 const registered=await req('/signup','POST',{username:'PlayerOne',password:'test-password-only',noRecovery:true});
 assert.equal(registered.status,201);cookie=registered.cookie.split(';')[0];
 assert(registered.cookie.includes('HttpOnly'));assert(registered.cookie.includes('Partitioned'));
@@ -77,6 +78,7 @@ for(let i=0;i<3;i++){
 }
 cookie='';assert.equal((await req('/chat/messages')).status,401);
 cookie='__Host-wacky_session='+tokens[0];
+for(const to of [null,'chat1'])assert.equal((await req('/chat/messages','POST',{to,text:'F.u.c.k',clientId:'blocked-message-001'})).status,400);
 assert.equal((await req('/chat/messages','POST',{to:'chat1',text:'Private <script>text</script>',clientId:'private-message-0001'})).status,201);
 assert.equal((await req('/chat/messages','POST',{to:null,text:'too fast',clientId:'public-message-0001'})).status,429);
 assert.equal((await req('/chat/messages','POST',{to:'chat1',text:'Private',clientId:'private-message-0001'})).status,200);

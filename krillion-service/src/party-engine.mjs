@@ -1,3 +1,4 @@
+import {inappropriate} from '../../moderation.mjs';
 import { TIERS, normalize, matchAnswer } from '../public/rules.mjs';
 export const DEFAULT_SETTINGS = Object.freeze({hearts:2,maxHearts:5,meterTarget:600,maxPlayers:6});
 export class PartyError extends Error { constructor(message,status=400){super(message);this.status=status;} }
@@ -14,7 +15,9 @@ export function newRoom(code,identity,name,now,settings={}){
 }
 function makePlayer(identity,name){
  requireThat(typeof name==='string'&&name.trim().length>0,'Enter a player name.');
- return {id:crypto.randomUUID(),identity,name:name.trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,24)||'Puffer',hearts:0,meter:0,score:0,eliminated:false};
+ const display=name.trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,24)||'Puffer';
+ requireThat(!inappropriate(display),'Please choose a different player name.');
+ return {id:crypto.randomUUID(),identity,name:display,hearts:0,meter:0,score:0,eliminated:false};
 }
 export function member(room,identity){const p=room.players.find(p=>p.identity===identity);requireThat(p,'Join this room first.',403);return p;}
 export function joinRoom(room,identity,name,now){
@@ -96,7 +99,7 @@ export function roomAction(room,identity,data,now){
 }
 export function publicRoom(room,identity,now){
  const you=room.players.find(p=>p.identity===identity),category=room.categories[room.categoryIndex];
- return {code:room.code,version:room.version,serverNow:now,expiresAt:room.expiresAt,phase:room.phase,hostId:room.hostId,youId:you?.id||null,settings:{...room.settings},players:room.players.map(({identity,...p})=>({...p,host:p.id===room.hostId})),holderId:room.holderId,roundId:room.roundId,category:category?{id:category.id,text:category.text,total:category.total,usedCount:(room.used[category.id]||[]).length}:null,phaseEndsAt:room.phaseEndsAt,winnerId:room.winnerId,lastEvent:room.lastEvent,match:room.match};
+ return {code:room.code,version:room.version,serverNow:now,expiresAt:room.expiresAt,phase:room.phase,hostId:room.hostId,youId:you?.id||null,settings:{...room.settings},players:room.players.map(({identity,...p})=>({...p,name:inappropriate(p.name)?'Player':p.name,host:p.id===room.hostId})),holderId:room.holderId,roundId:room.roundId,category:category?{id:category.id,text:category.text,total:category.total,usedCount:(room.used[category.id]||[]).length}:null,phaseEndsAt:room.phaseEndsAt,winnerId:room.winnerId,lastEvent:room.lastEvent,match:room.match};
 }
 export function nextAlarm(room){if(!room.players.length)return Date.now()+1000;return Math.min(room.expiresAt,room.phase==='playing'?room.fuseEndsAt:room.phaseEndsAt||room.expiresAt);}
 

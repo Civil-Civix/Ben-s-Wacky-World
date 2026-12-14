@@ -1,3 +1,4 @@
+import {inappropriate} from '../moderation.mjs';
 // Authentication and origin checks run in worker.mjs before this handler.
 export async function chat({request,url,env,me,now,body,fail,json,validJPEG}) {
  let path=url.pathname;
@@ -38,6 +39,7 @@ export async function chat({request,url,env,me,now,body,fail,json,validJPEG}) {
  if(path==='/chat/groups'&&request.method==='POST'){
   if(me.muted_until>now)fail(403,'You cannot create groups while muted.');
   const data=await body(request);
+  if(inappropriate(data.name))fail(400,'Please choose a different group name.');
   if(typeof data.name!=='string'||!data.name.trim()||data.name.trim().length>50||!Array.isArray(data.members)||data.members.length<2||data.members.length>9)fail(400,'Choose a name and 2–9 other people.');
   const ids=[...new Set([me.id,...data.members])];if(ids.length!==data.members.length+1||ids.some(id=>typeof id!=='string'||id.length>64))fail(400,'Choose different accounts.');
   const users=await env.DB.prepare('SELECT id FROM users WHERE id IN ('+ids.map(()=>'?').join(',')+') AND banned=0 AND suspended_until<=?').bind(...ids,now).all();
@@ -109,6 +111,7 @@ export async function chat({request,url,env,me,now,body,fail,json,validJPEG}) {
  if(request.method==='POST'){
   if(me.muted_until>now)fail(403,'You are muted until '+new Date(me.muted_until).toISOString()+'.');
   if(typeof data.text!=='string'||data.text.length>1000||(!data.text.trim()&&!data.photo))fail(400,'Write a message or attach a photo.');
+  if(inappropriate(data.text))fail(400,'Please reword your message before sending.');
   const everyone=/(^|[^a-z0-9_])@everyone(?![a-z0-9_])/i.test(data.text);
   if(everyone&&!me.owner)fail(403,'Only admins can use @everyone.');
   if(everyone&&to!==null)fail(400,'Use @everyone in World chat or a group.');

@@ -1,3 +1,4 @@
+import {inappropriate} from '../moderation.mjs';
 // All times are server times. Entries (especially drawings) live outside metadata.
 export const LEASE = 15000, GRACE = 30000, TTL = 86400000;
 export const kindFor = (round, mode = 'classic') => round === 0 ? 'prompt' : mode === 'icebreaker' || round % 2 ? 'draw' : 'guess';
@@ -85,6 +86,7 @@ function submission(data, kind) {
     return { image: data.image };
   }
   if (typeof data.text !== 'string' || data.text.trim().length < 1 || data.text.length > 240) fail('Enter 1–240 characters.');
+  if(inappropriate(data.text))fail('Please reword your entry.');
   return { text: data.text.trim() };
 }
 export function execute(s, actor, action, data, store, now) {

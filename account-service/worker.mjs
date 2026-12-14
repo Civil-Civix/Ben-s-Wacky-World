@@ -1,3 +1,4 @@
+import {inappropriate,maskPublicFields} from '../moderation.mjs';
 import {phone} from './phone.mjs';
 export {PhoneRoom} from './phone-room.mjs';
 import {krillionBoard} from './krillion.mjs';
@@ -72,7 +73,7 @@ export default {
    (Boolean(env.GITLAB_ALLOWED_ORIGIN)&&origin===env.GITLAB_ALLOWED_ORIGIN);
   const publicGet=url.searchParams.get('scope')!=='friends'&&request.method==='GET'&&(path==='/game-boosts'||path==='/leaderboard'||['/poly/tracks','/poly/board','/poly/replays'].includes(path)||path.startsWith('/profiles/')||path.startsWith('/avatars/'));
   const cors=allowedOrigin?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Vary':'Origin'}:publicGet?{'Access-Control-Allow-Origin':'*'}:{};
-  const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{...cors,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
+  const json=(data,status=200,extra={})=>Response.json(maskPublicFields(data,path),{status,headers:{...cors,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
   try{
    if(!['/battle/verify','/battle/results'].includes(path)&&!publicGet&&!allowedOrigin)fail(403,'Origin not allowed.');
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, PATCH, DELETE, PUT, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Wacky-Client, Range','Access-Control-Max-Age':'86400'}});
@@ -121,6 +122,7 @@ export default {
     if(typeof data.password!=='string'||data.password.length<1||data.password.length>128)fail(400,'Enter your password (up to 128 characters).');
     if(!(await env.AUTH_LIMIT.limit({key:'ip:'+ip})).success||!(await env.LOGIN_LIMIT.limit({key:'user:'+digest(key)})).success)fail(429,'Too many login attempts. Wait a minute and try again.');
     if(path==='/signup'){
+     if(inappropriate(name))fail(400,'Please choose a different username.');
      if(data.password.length<8)fail(400,'Use a password with at least 8 characters.');
      if(data.noRecovery!==true)fail(400,'Acknowledge that passwords cannot be recovered.');
      if(key==='wackyben')fail(409,'That username is unavailable.');
@@ -191,12 +193,14 @@ export default {
    }
    if(path==='/me'&&request.method==='PATCH'){
     const data=await body(request),name=username(data.username),key=name.toLowerCase();
+    if(inappropriate(name))fail(400,'Please choose a different username.');
     if((me.owner&&key!=='wackyben')||(!me.owner&&key==='wackyben'))fail(400,'That username is reserved.');
     if(data.pronouns!==undefined&&(typeof data.pronouns!=='string'||data.pronouns.length>40))fail(400,'Pronouns must be 40 characters or fewer.');
     if(data.favoriteGame!==undefined&&(typeof data.favoriteGame!=='string'||(data.favoriteGame!==''&&!games.has(data.favoriteGame))))fail(400,'Choose a game from the catalog.');
     if(data.bannerColor!==undefined&&(typeof data.bannerColor!=='string'||!/^#[0-9a-f]{6}$/i.test(data.bannerColor)))fail(400,'Choose a valid banner color.');
     if(data.presence!==undefined&&!['online','offline','dnd'].includes(data.presence))fail(400,'Choose a valid status.');
     if(typeof data.bio!=='string'||data.bio.length>280)fail(400,'Bio must be 280 characters or fewer.');
+    if(inappropriate(data.bio)||inappropriate(data.pronouns))fail(400,'Please reword your profile.');
     try{await env.DB.prepare('UPDATE users SET username=?,username_key=?,bio=?,presence=?,banner_color=?,pronouns=?,favorite_game=? WHERE id=?').bind(name,key,data.bio.trim(),data.presence??me.presence??'online',data.bannerColor??me.banner_color??'#24242c',data.pronouns?.trim()??me.pronouns??'',data.favoriteGame??me.favorite_game??'',me.id).run();}
     catch(e){if(String(e).includes('UNIQUE'))fail(409,'That username is unavailable.');throw e;}
     const row=await env.DB.prepare('SELECT '+PUBLIC+' FROM users WHERE id=?').bind(me.id).first();return json({user:publicUser(row)});
