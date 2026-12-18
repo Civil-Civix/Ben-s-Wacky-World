@@ -42,6 +42,22 @@
   <script defer src="music.js?v=20261108-reactivity-controls"></script>
   <script defer src="community-music.js?v=20261108-reactivity-controls"></script>
   <link rel="stylesheet" href="community-music.css?v=20261108-music-release">
+  <style>
+    #home-panel{overflow-x:clip}
+    #casino-taxi{display:block;width:min(23.28dvh,26.25vw);min-height:44px;margin:18px auto 0;align-content:center}
+    #casino-taxi svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 4px 4px #07041b55)}
+    #casino-taxi:is(:hover,:focus-visible) svg{filter:drop-shadow(0 0 6px #ffb52f88)}
+    @media(prefers-reduced-motion:no-preference){
+      #casino-taxi.approach{animation:cab-park 1.35s both}
+      #casino-taxi.approach .cab-body{animation:cab-brake 1.35s both;transform-origin:0 -5px}
+      @keyframes cab-park{0%{transform:translateX(-75vw);animation-timing-function:cubic-bezier(.34,0,.75,1)}78%{transform:translateX(7%)}92%{transform:translateX(-1%)}100%{transform:none}}
+      @keyframes cab-brake{0%,72%,100%{transform:none}79%{transform:translateY(1px) rotate(3deg)}90%{transform:rotate(-1deg)}}
+    }
+    #casino-trip{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#070411;overflow:hidden}
+    #casino-trip::backdrop{background:#070411}
+    #casino-trip iframe{display:block;border:0;width:100%;height:100%}
+    body:has(#casino-trip[open]){overflow:hidden}
+  </style>
 </head>
 <body>
   <canvas id="theme-canvas" aria-hidden="true"></canvas>
@@ -104,6 +120,106 @@
         <article><time datetime="2026-10-21">October 21, 2026</time><h2>A simpler Chat sidebar</h2><ul><li>World chat now appears above Friends.</li><li>PokéChat has been removed from the sidebar.</li></ul></article>
       </div>
     </details>
+    <a id="casino-taxi" href="library/casino/index.html" aria-label="Take a taxi to Wacky Casino" title="Ride to Wacky Casino">
+      <svg viewBox="-40 -32 80 36" aria-hidden="true" shape-rendering="crispEdges">
+        <defs>
+          <pattern id="cab-checks" width="4" height="4" patternUnits="userSpaceOnUse">
+            <path fill="#0c0a24" d="M0 2h2v2H0zm2-2h2v2H2z"/>
+          </pattern>
+          <linearGradient id="cab-light"><stop stop-color="#ffeaad" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7ad" stop-opacity="0"/></linearGradient>
+          <g id="cab-wheel"><circle r="6" fill="#09081a"/><circle r="4" fill="#526078"/><circle r="3" fill="#1e182d"/><circle r="2" fill="none" stroke="#dfdfe9" stroke-dasharray="1 1.5"/><circle r="1" fill="#bbc6da"/></g>
+        </defs>
+        <path fill="#0a061abb" d="M-37-2h75v4h-75zM-28 1h56v2h-56z"/>
+        <path fill="url(#cab-light)" d="M34-11L95-4V3L34-6Z"/>
+        <g class="cab-body">
+          <path fill="#ffb52f" stroke="#0c0a24" d="M-38-5v-9l14-2 8-10h26l13 11 12 2 4 4v4z"/>
+          <path fill="#fff5c6" d="M-15-26h25v1h-25zm-21 12h68v1h-68z"/>
+          <path fill="#130f29" d="M-21-15l6-9H9l11 9z"/>
+          <path fill="#345375" d="M-20-16l6-8H8l7 5z"/>
+          <path fill="#658bac" d="M3-24h5l-7 8h-5z"/>
+          <path fill="#abd1e2" d="M9-24h2l10 9h-3z"/>
+          <path fill="#0c0a24" d="M-4-25h2v10h-2zM14-16h6v3h-6zM-11-31H4v5h-15zM-39-5h79v2h-79z"/>
+          <path fill="#280e34" opacity=".5" d="M-37-9h75v4h-75z"/>
+          <path fill="url(#cab-checks)" d="M-20-10h40v4h-40z"/>
+          <path fill="#d0afad" d="M-39-7h7v2h-7zm72 0h7v2h-7z"/>
+          <path fill="#fff5cf" d="M-16-13h4v1h-4zm16 0h4v1H0zm30 1h6v3h-6z"/>
+          <path fill="#ffdf6f" style="filter:drop-shadow(0 0 3px #ffb52f)" d="M-10-30H3v4h-13zm45 20h3v2h-3z"/>
+          <path fill="#ff4869" style="filter:drop-shadow(0 0 4px red)" d="M-38-13h6v4h-6z"/>
+        </g>
+        <use href="#cab-wheel" x="-24" y="-5"/><use href="#cab-wheel" x="24" y="-5"/>
+      </svg>
+    </a>
+    <dialog id="casino-trip" aria-label="Wacky Casino"></dialog>
+    <script>
+    (() => {
+      const taxi = document.getElementById('casino-taxi');
+      const trip = document.getElementById('casino-trip');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const parking = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          taxi.classList.add('approach');
+          parking.unobserve(taxi);
+        }
+      });
+      parking.observe(taxi);
+      // Match the street canvas scale and wheel center, including portrait framing.
+      const updates = document.querySelector('.home-updates');
+      function wheelHeight() {
+        const unit = Math.min(innerHeight / 354, innerWidth / 314);
+        const h = Math.round(innerHeight / unit);
+        return (Math.round((h - 354) * .77 - 6) + 318 - 5 * 1.03) * innerHeight / h;
+      }
+      function wheelOffset() {
+        const r = taxi.querySelector('svg').getBoundingClientRect();
+        return r.top + r.height * .75;
+      }
+      function park() {
+        if (!updates.getClientRects().length) return;
+        const gap = wheelHeight() - (updates.getBoundingClientRect().bottom + scrollY)
+          - taxi.offsetHeight / 2 - taxi.querySelector('svg').getBoundingClientRect().height / 4;
+        taxi.style.marginTop = Math.max(18, gap) + 'px';
+      }
+      const layout = new ResizeObserver(park);
+      [updates, document.querySelector('.home-heading-group'), document.querySelector('.launch-grid')].forEach(el=>layout.observe(el));
+      window.addEventListener('resize', park);
+      park();
+      let driving = false;
+      taxi.addEventListener('click', async event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !trip.showModal) return;
+        event.preventDefault();
+        if (driving || trip.open) return;
+        driving = true;
+        if (!reduced.matches) {
+          const ride = taxi.animate([{transform:getComputedStyle(taxi).transform},{transform:'translate(75vw,' + (wheelHeight() - wheelOffset()) + 'px)'}],
+            {duration:650,easing:'ease-in',fill:'forwards'});
+          await ride.finished;
+          ride.cancel();
+        }
+        driving = false;
+        if (!taxi.getClientRects().length) return;
+        taxi.classList.remove('approach');
+        const frame = document.createElement('iframe');
+        frame.title = 'Wacky Casino';
+        frame.src = taxi.href + '#taxi';
+        trip.replaceChildren(frame);
+        trip.showModal();
+        frame.focus();
+      });
+      window.addEventListener('message', event => {
+        if (!trip.open || event.source !== trip.firstElementChild?.contentWindow ||
+            (event.origin !== location.origin && !(location.protocol === 'file:' && event.origin === 'null')) || event.data !== 'bww:taxi-home') return;
+        trip.close();
+      });
+      trip.addEventListener('close', () => {
+        trip.replaceChildren();
+        parking.observe(taxi);
+        taxi.focus({preventScroll:true});
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          document.getElementById('home-panel').animate([{opacity:0},{opacity:1}],450);
+      });
+      window.addEventListener('hashchange', () => { if (trip.open) trip.close(); });
+    })();
+    </script>
   </section>
   <main id="catalog" hidden>
     <h1 id="page-title" class="sr-only">All games</h1>

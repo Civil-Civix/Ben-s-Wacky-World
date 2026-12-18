@@ -43,6 +43,7 @@ for(const file of rootFiles)await cp(path.join(root,file),path.join(output,file)
 for(const dir of ['fonts','images','vendor','licenses']){try{await cp(path.join(root,dir),path.join(output,dir),{recursive:true});}catch(e){if(e.code!=='ENOENT')throw e;}}
 await mkdir(path.join(output,'library'),{recursive:true});
 await cp(bundled,path.join(output,'library/bundled'),{recursive:true});
+await cp(path.join(root,'library/casino'),path.join(output,'library/casino'),{recursive:true});
 await cp(path.join(root,'library/polytrack'),path.join(output,'library/polytrack'),{recursive:true});
 const games=JSON.parse(await readFile(path.join(root,'games.json'),'utf8')).filter(g=>g.id==='polytrack'||manifest.some(m=>m.id===g.id)).map(g=>({...g,url:g.id==='polytrack'?g.url:'library/bundled/'+g.id+'/index.html',source:'bundled'}));
 await writeFile(path.join(output,'games.json'),JSON.stringify(games,null,2)+'\n');
