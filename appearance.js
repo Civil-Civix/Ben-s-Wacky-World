@@ -2,7 +2,27 @@
 (() => {
   const key = 'bens-wacky-world.appearance.v1';
   const defaults = {background:'obsidian',accent:'#20C392',effect:'presents',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FF4242',accentMode:'split'};
-  const effects = ['presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
+  const effects = ['pixelated','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
+
+  // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
+  const glyphs = {
+    '.nav-home':'M5 1h2v1h1v1h1v1h1v1h1v2h-1v4H7V7H5v4H2V7H1V5h1V4h1V3h1V2h1Z',
+    '.nav-game,.launch-tile[href="#all"]':'M2 3h8v1h1v3h1v3H9V9H8V8H4v1H3v1H0V7h1V4h1ZM3 4v1H2v1h1v1h1V6h1V5H4V4ZM8 4v1h1V4ZM9 6v1h1V6Z',
+    '.nav-messages,.launch-tile[href="#messages"]':'M2 1h8v1h1v6h-1v1H5v1H4v1H2V8H1V2h1ZM3 4v1h6V4ZM3 6v1h4V6Z',
+    '.nav-ai,.launch-tile[href="#ai"]':'M4 2h1v2h1v1h1v1h2v1H7v1H6v1H5v2H4V9H3V8H2V7H0V6h2V5h1V4h1ZM9 0h1v1h1v1h-1v1H9V2H8V1h1ZM10 8h1v1h1v1h-1v1h-1v-1H9V9h1Z',
+    '.nav-stream,.launch-tile[data-stream]':'M2 2h8v1h1v6H1V3h1ZM5 4v4h1V7h2V5H6V4ZM3 10h6v1H3Z',
+    '.nav-leaderboard,.launch-tile[href="#leaderboard"]':'M3 1h6v1h3v3h-1v1H9v1H8v1H7v2h2v1H3v-1h2V8H4V7H3V6H1V5H0V2h3ZM1 3v2h2V3ZM9 3v2h2V3ZM4 2v3h1V2Z',
+    '.nav-basic,.launch-tile[href="#settings"]':'M5 0h2v2h1V1h2v1h1v2h-1v1h2v2h-2v1h1v2h-1v1H8v-1H7v2H5v-2H4v1H2v-1H1V8h1V7H0V5h2V4H1V2h1V1h2v1h1ZM5 4v1H4v2h1v1h2V7h1V5H7V4Z',
+    '.nav-instagram':'M2 1h8v1h1v8h-1v1H2v-1H1V2h1ZM3 2v1H2v6h1v1h6V9h1V3H9V2ZM5 4h2v1h1v2H7v1H5V7H4V5h1ZM5 5v2h2V5ZM8 3h1v1H8Z',
+    '.launch-tile[href^="https://sites.google.com"]':'M0 2h2v6h2V5h1V4h2v1h1v3h2V2h2v7h-1v1H8V9H7V7H5v2H4v1H1V9H0Z'
+  };
+  for (const [selector,path] of Object.entries(glyphs)) {
+    document.querySelectorAll(selector).forEach(link=>{
+      link.insertAdjacentHTML('afterbegin','<svg class="pixel-glyph" viewBox="0 0 12 12" aria-hidden="true"><path fill-rule="evenodd" d="'+path+'"/></svg>');
+    });
+  }
+  document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
+    '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>');
   const backgrounds = ['midnight','obsidian','slate','mocha','moss','crimson','violet','snow'];
   const root = document.documentElement;
   const layer = document.querySelector('#snow');

@@ -17,7 +17,7 @@
   <title>Ben's Wacky World</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFDD00'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='23'%3EW%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261108-reactivity-controls">
+  <link rel="stylesheet" href="styles.css?v=pixel-sun1">
   <script defer src="games.js?v=20261205-games"></script>
   <script defer src="home-quotes.js?v=20260918-random"></script>
   <script defer src="home.js?v=20261116-phone-public"></script>
@@ -36,8 +36,8 @@
   <script defer src="app.js?v=20261205-games"></script>
   <script defer src="battles.js?v=20260930-polish"></script>
   <script defer src="sort-menu.js?v=20260919-menu"></script>
-  <script defer src="background-effects.js?v=20261109-animation-clock"></script>
-  <script defer src="appearance.js?v=20261109-rainbow-default"></script>
+  <script defer src="background-effects.js?v=pixel-sun1"></script>
+  <script defer src="appearance.js?v=pixel-sun1"></script>
   <link rel="stylesheet" href="music.css?v=20261107-music-shelves">
   <script defer src="music.js?v=20261108-reactivity-controls"></script>
   <script defer src="community-music.js?v=20261108-reactivity-controls"></script>
@@ -155,6 +155,26 @@
       const taxi = document.getElementById('casino-taxi');
       const trip = document.getElementById('casino-trip');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      function skullGlitch(){
+        if(reduced.matches)return;
+        const page=document.documentElement;
+        page.animate(Array.from({length:25},(_,i)=>i===24?{transform:'none',filter:'none'}:{
+          transform:'translateX('+Math.round((Math.random()-.5)*(24-i))+'px) skewX('+(Math.random()-.5)*2+'deg)',
+          filter:'hue-rotate('+(24-i)*7+'deg) saturate(1.7) contrast(1.25)'
+        }),{duration:1900,easing:'steps(24,end)'});
+        const bars=document.createElement('div');
+        bars.style.cssText='position:fixed;inset:0;z-index:2147483647;pointer-events:none;mix-blend-mode:difference;background:repeating-linear-gradient(#05cfed 0 2px,transparent 2px 41px,#f02851 41px 47px,transparent 47px 102px)';
+        document.body.append(bars);
+        bars.animate([{transform:'translateY(-102px)'},{transform:'translateY(0)',opacity:0}],{duration:1850,easing:'steps(17)'}).finished.then(()=>bars.remove(),()=>bars.remove());
+      }
+      try{
+        if(sessionStorage.getItem('casinoSkull')){
+          sessionStorage.removeItem('casinoSkull');
+          if(trip.open)trip.addEventListener('close',skullGlitch,{once:true});
+          else window.addEventListener('load',skullGlitch,{once:true});
+        }
+      }catch{}
+      window.addEventListener('casino-skull',()=>trip.addEventListener('close',skullGlitch,{once:true}));
       const parking = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) {
           taxi.classList.add('approach');

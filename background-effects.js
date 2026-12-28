@@ -21,7 +21,7 @@
  function resize(){
   w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
-  const baseCount=effect==='matrix'?Math.ceil(w/34):effect==='constellation'?65:effect==='presents'?36:effect==='casino'?38:effect==='cherry-blossom'?60:effect==='halloween'?24:150;
+  const baseCount=effect==='pixelated'?Math.max(14,Math.round(w*h/32000)):effect==='matrix'?Math.ceil(w/34):effect==='constellation'?65:effect==='presents'?36:effect==='casino'?38:effect==='cherry-blossom'?60:effect==='halloween'?24:150;
   points=Array.from({length:Math.round(baseCount*amount)},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random(),speed:12+Math.random()*22,phase:Math.random()*6.28,vx:0,vy:0}));
   gas=Array.from({length:Math.round(7*amount)},()=>({x:Math.random()*w,y:Math.random()*h,radius:Math.min(w,h)*(.22+Math.random()*.24),phase:Math.random()*6.28,vx:0,vy:0}));
   draw(0);
@@ -29,7 +29,23 @@
  function dot(x,y,r,a){ctx.globalAlpha=Math.min(1,(a)*(light?1.65:1));ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
  function draw(dt){
   dt*=speed*(effect==='halloween'?2:effect==='nova'?3:1);time+=dt;ctx.clearRect(0,0,w,h);selectPalette(0);ctx.lineWidth=.7;
-  if(effect==='audio-bars'){
+  if(effect==='pixelated'){
+   points.forEach((p,i)=>{
+    selectPalette(i);
+    const unit=p.z>.8?3:2;
+    p.y-=dt*p.speed*.5;
+    if(p.y < -20)p.y=h+20;
+    const x=Math.round(p.x/unit)*unit,y=Math.round(p.y/unit)*unit;
+    ctx.globalAlpha=(.13+.09*Math.sin(time*1.6+p.phase))*(light?1.5:1);
+    if(i%3===0){
+     ctx.fillRect(x-3*unit,y,7*unit,unit);
+     ctx.fillRect(x-unit,y-unit,3*unit,unit);
+     ctx.fillRect(x-unit,y+unit,3*unit,unit);
+     ctx.fillRect(x,y-3*unit,unit,2*unit);
+     ctx.fillRect(x,y+2*unit,unit,2*unit);
+    }else ctx.fillRect(x,y,unit*2,unit*2);
+   });
+  }else if(effect==='audio-bars'){
    const moving=animate&&!barsReducedMotion.matches,spectrum=moving?window.getMusicSpectrum?.():null;
    const count=Math.max(24,Math.min(240,Math.round(w/9*amount))),step=w/count,barWidth=Math.max(1,step*.42),center=h*musicPosition/100,maxHeight=Math.min(h*.25,190);
    if(barLevels.length!==count)barLevels=Array(count).fill(0);
@@ -141,7 +157,7 @@
   ctx.globalAlpha=Math.min(1,(1)*(light?1.65:1));
  }
  function paused(){return document.hidden||document.body.classList.contains('playing')||document.body.classList.contains('messages-open');}
- function tick(now){raf=0;if(paused()||!animate||(effect==='audio-bars'&&barsReducedMotion.matches)||effect==='none'||effect==='snow')return;
+ function tick(now){raf=0;if(paused()||!animate||((effect==='audio-bars'||effect==='pixelated')&&barsReducedMotion.matches)||effect==='none'||effect==='snow')return;
   if(now-last>=32){draw(Math.min((now-last)/1000,.06));last=now;}
   raf=requestAnimationFrame(tick);
  }
@@ -157,7 +173,7 @@
  new ResizeObserver(updateChatMask).observe(document.querySelector('#ai-content'));
  function sync(){
   updateChatMask();canvas.hidden=effect==='none'||effect==='snow';
-  const running=!paused()&&animate&&!canvas.hidden&&!(effect==='audio-bars'&&barsReducedMotion.matches);
+  const running=!paused()&&animate&&!canvas.hidden&&!((effect==='audio-bars'||effect==='pixelated')&&barsReducedMotion.matches);
   // Keep a running frame and its clock. Frequent UI updates must not reset elapsed time.
   if(!running){cancelAnimationFrame(raf);raf=0;}
   if(!paused())draw(0);
