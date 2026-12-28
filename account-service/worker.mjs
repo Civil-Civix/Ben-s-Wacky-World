@@ -1,3 +1,4 @@
+import {arcadeGames,arcadeBoard,saveArcade} from './arcade.mjs';
 import {inappropriate,maskPublicFields} from '../moderation.mjs';
 import {phone} from './phone.mjs';
 export {PhoneRoom} from './phone-room.mjs';
@@ -93,6 +94,7 @@ export default {
     return json({online:results[1].results[0].online});
    }
    let friendId=null;if(url.searchParams.get('scope')==='friends'&&['/leaderboard','/poly/board'].includes(path)){const viewer=await session(request,env,now);permitted(viewer,now);friendId=viewer.id;}
+   if(path==='/leaderboard'&&request.method==='GET'&&arcadeGames.has(url.searchParams.get('mode')))return await arcadeBoard({url,env,now,json,publicUser,friendId});
    if(path==='/leaderboard'&&request.method==='GET'&&url.searchParams.get('mode')==='krillion')return await krillionBoard({url,env,now,json,publicUser,friendId});
    if(path==='/battle/results')return await battleResult({request,env,now,body,fail,json});
    if(request.method==='GET'&&(['/poly/tracks','/poly/board','/poly/replays'].includes(path)||(path==='/leaderboard'&&url.searchParams.get('mode')==='showdown')))return await scoreRead({url,env,now,fail,json,publicUser,friendId});
@@ -148,6 +150,7 @@ export default {
    if(['/music/community','/music/community/audio'].includes(path)&&request.method==='GET')return await communityMusic({request,url,env,me:null,now,body,fail,json,cors});
    const me=await session(request,env,now);
    if(path!=='/logout')permitted(me,now);
+   if(path==='/arcade/score'&&request.method==='POST')return await saveArcade({env,me,now,data:await body(request,256),fail,json});
    if(path.startsWith('/phone/'))return await phone({request,url,env,me,now,body,fail,json});
    if(path==='/krillion/ticket'&&request.method==='POST'){
     const ticket=randomBytes(32).toString('hex'),expires=now+86400000;

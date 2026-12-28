@@ -1,3 +1,39 @@
+<script id="bww-subway-score">
+// Bridge the game's score-reporting SDK API; retain its original return and behavior.
+(() => {
+  let lastScore = -1;
+  const wrap = sdk => {
+    if (!sdk || typeof sdk.sendHighscore !== 'function' || sdk.sendHighscore.bwwScoreHook) return;
+    const original = sdk.sendHighscore;
+    const report = function(value, ...args) {
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+        const score = Math.floor(value);
+        if (score !== lastScore) {
+          lastScore = score;
+          parent.postMessage({ type: 'bww:arcade-score', game: 'subwaysurfers', score }, '*');
+        }
+      }
+      return original.call(this, value, ...args);
+    };
+    report.bwwScoreHook = true;
+    sdk.sendHighscore = report;
+  };
+  let sdk = window.PokiSDK;
+  const descriptor = Object.getOwnPropertyDescriptor(window, 'PokiSDK');
+  if (!descriptor || descriptor.configurable) {
+    Object.defineProperty(window, 'PokiSDK', {
+      configurable: true,
+      enumerable: true,
+      get: () => sdk,
+      set(value) { sdk = value; wrap(sdk); }
+    });
+  }
+  wrap(window.PokiSDK);
+  // The SDK replaces individual methods after loading its core script.
+  document.addEventListener('load', () => wrap(window.PokiSDK), true);
+  setInterval(() => wrap(window.PokiSDK), 500);
+})();
+</script>
 <script id="wacky-ad-guard">/* Wacky World: suppress known ad hosts and popup windows in this game document. */
 (() => {
   const adHost = /(^|\.)(googlesyndication\.com|doubleclick\.net|googleadservices\.com|adservice\.google\.[a-z.]+|adsterra\.com|monetag\.com|breadisgay\.eduplace\.net|popads\.net|popcash\.net|adnxs\.com|adsrvr\.org|adinplay\.com)$/i;

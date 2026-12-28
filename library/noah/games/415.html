@@ -153,6 +153,22 @@
   <!-- The runtime script.  You can rename it, but don't forget to rename the reference here as well.
     This file will have been minified and obfuscated if you enabled "Minify script" during export. -->
   <script src="c5runtime.js"></script>
+<script id="bww-eggy-score">
+// Construct's myScore is the game's actual current distance, declared in data.js.
+(() => {
+  let lastScore = -1;
+  setInterval(() => {
+    const runtime = window.cr_getC2Runtime?.();
+    const variable = runtime?.all_global_vars?.find(item => item.name === 'myScore');
+    const value = variable?.data;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return;
+    const score = Math.floor(value);
+    if (score === lastScore) return;
+    lastScore = score;
+    if (score > 0) parent.postMessage({ type: 'bww:arcade-score', game: 'cleggycar', score }, '*');
+  }, 500);
+})();
+</script>
 
   <script>
     // Start the Construct 2 project running on window load.
