@@ -9,6 +9,25 @@ const joins=' FROM users u LEFT JOIN xp_totals x ON x.user_id=u.id LEFT JOIN xp_
 const xp='COALESCE(x.xp,0)';
 const read='SELECT u.id,'+xp+' AS xp,COALESCE(c.equipped,0) AS equipped'+joins;
 const gameNames={slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',stack:'Stack',subwaysurfers:'Subway Surfers',flappybird:'Flappy Bird',bigtowertinysquare2:'Big Tower Tiny Square 2'};
+// Record awards are permanent. Only show a record as held while no active rival matches or beats it.
+const heldSQL=[
+ ['arcade_scores','game','score','>=',"a.game!='bigtowertinysquare2'"],
+ ['arcade_scores','game','score','<=',"a.game='bigtowertinysquare2'"],
+ ['poly_records','track','frames','<=','1']
+].map(([table,board,value,comparison,filter])=>
+ "SELECT "+(board==='track'?"'polytrack'":"a.game")+" AS game,a."+board+" AS board,a."+value+" AS value FROM "+table+" a "+
+ "WHERE a.user_id=? AND "+filter+" AND NOT EXISTS (SELECT 1 FROM "+table+" b JOIN users u ON u.id=b.user_id "+
+ "WHERE b."+board+"=a."+board+" AND b."+value+comparison+"a."+value+" AND b.user_id<>a.user_id AND "+active+")"
+).join(' UNION ALL ')+' ORDER BY game,board';
+function heldRecord({game,board,value}){
+ if(game==='polytrack'){
+  const track=tracks.find(t=>t.id===board);
+  return track?{title:'Poly Track · '+track.name,game,display:(value/1000).toFixed(3)+'s'}:null;
+ }
+ if(!Object.hasOwn(gameNames,game))return null;
+ const display=game==='bigtowertinysquare2'?Math.floor(value/60000)+':'+String(Math.floor(value/1000)%60).padStart(2,'0'):value.toLocaleString('en-US')+(game==='cleggycar'?' m':' points');
+ return {title:gameNames[game],game,display};
+}
 export function featuredId(now){
  const order=id=>{let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
  const pool=[...arcadeGames,'polytrack','pokemonshowdown','krillion'].sort((a,b)=>order(a)-order(b));
@@ -40,17 +59,18 @@ export async function progressAPI({path,request,url,env,me,now,json,fail,body,pu
   await db.prepare('INSERT INTO xp_cosmetics(user_id,equipped) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET equipped=excluded.equipped').bind(me.id,equipped).run();
   return json({equipped});
  }
- if(!me)return json({...progressPreview(now),rank:null,equipped:0,records:[]});
+ if(!me)return json({...progressPreview(now),rank:null,equipped:0,records:[],heldRecords:[]});
  const progress=await syncProgress(env,me.id,now);
- const [rank,cosmetic,events]=await db.batch([
+ const [rank,cosmetic,events,held]=await db.batch([
   db.prepare('SELECT COUNT(*)+1 AS position'+joins+' WHERE '+active+' AND '+xp+'>?').bind(now,progress.xp),
   db.prepare('SELECT equipped FROM xp_cosmetics WHERE user_id=?').bind(me.id),
-  db.prepare("SELECT event_key,xp FROM xp_events WHERE user_id=? AND event_key LIKE 'record:%' ORDER BY created DESC").bind(me.id)
+  db.prepare("SELECT event_key,xp FROM xp_events WHERE user_id=? AND event_key LIKE 'record:%' ORDER BY created DESC").bind(me.id),
+  db.prepare(heldSQL).bind(me.id,now,me.id,now,me.id,now)
  ]);
  const records=events.results.map(e=>{
   const [,game,track]=e.event_key.split(':');
   const title=track?'Poly Track · '+(tracks.find(t=>t.id===track)?.name||'Track'):gameNames[game]||game;
   return {id:e.event_key,title:title+' world record',game,xp:e.xp,target:1,current:1,completed:true};
  });
- return json({...progress,rank:rank.results[0].position,equipped:cosmetic.results[0]?.equipped||0,records});
+ return json({...progress,rank:rank.results[0].position,equipped:cosmetic.results[0]?.equipped||0,records,heldRecords:held.results.map(heldRecord).filter(Boolean)});
 }

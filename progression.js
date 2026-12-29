@@ -49,58 +49,91 @@
  function rankIndex(level){const ranks=P().ranks||[];let i=0;ranks.forEach((r,j)=>{if(level>=r.level)i=j;});return i;}
  function render(){
   if(!P())return;
-  const previousScroll=panel.querySelector('.wp-levels')?.scrollLeft; panel.classList.add('wacky-progression');panel.replaceChildren();
+  const draft=panel.querySelector('.career-main');const previousScroll=panel.querySelector('.wp-levels')?.scrollLeft; panel.classList.add('wacky-progression');panel.replaceChildren();
   const header=el('header','wp-page-heading'),intro=el('div');
   const user=window.WackyAccount?.user;
-  intro.append(el('h1','','Career'));
-  header.append(intro);
-  if(user){
-   const profile=el('div','career-identity'),name=el('strong','',user.username);
-   P().tint(name,P().level(state?.xp||0));
-   profile.append(window.WackyAccount.avatar(user),name);
-   const link=button('View profile','wp-action',()=>window.WackyAccount.openProfile(user.id));
-   header.append(profile,link,button('Edit profile','wp-action',()=>window.WackyAccount.open()));
-  }
-  panel.append(header);
+  const quests=location.hash==='#quests';
+  panel.setAttribute('aria-label',quests?'Quests':'Career');
+  intro.append(el('h1','',quests?'Quests':'Career'));
+  const jump=el('a','wp-action',quests?'Career':'Quests');jump.href=quests?'#career':'#quests';
+  header.append(intro,jump);panel.append(header);
   if(!state){
    const box=el('div','wp-message');box.setAttribute('role','status');box.append(el('p','','Progression is unavailable right now.'),button('Try again','wp-action',load));panel.append(box);return;
   }
   const xp=Number(state.xp)||0,level=P().level(xp),r=P().rank(level),ranks=P().ranks||[],idx=rankIndex(level),next=ranks[idx+1],start=P().threshold(level),end=level<100?P().threshold(level+1):start;
-  const hero=el('section','wp-hero');hero.setAttribute('aria-label','Current progression');
-  const texture=el('div','wp-hero-pattern');texture.setAttribute('aria-hidden','true');hero.append(texture);
-  const rank=el('div','wp-rank-display');rank.append(emblem(idx,true));
-  const identity=el('div','wp-identity');identity.append(el('p','wp-kicker','Current rank'),el('h2','',r?.name||'Rookie'),el('p','wp-muted','Level '+level+' of 100'));
-  rank.append(identity);hero.append(rank);
-  const progress=el('div','wp-xp');const line=el('div','wp-xp-label');line.append(el('strong','','Level progress'),el('span','',level>=100?'Maximum level':fmt(xp-start)+' / '+fmt(end-start)+' XP'));
+  if(!quests){
+   const hero=el('section','career-card'),main=el('form','career-main'),account=window.WackyAccount;
+   const ink=el('div','career-copy'),avatar=button('','career-photo',()=>document.querySelector('#avatar-upload').click());
+   avatar.append(account.avatar(user,'large'));avatar.disabled=!user;avatar.title='Change profile photo';avatar.setAttribute('aria-label',avatar.title);
+   const title=el('div','career-name'),name=el('input',''),bio=el('textarea',''),pronouns=el('input',''),banner=el('input','career-color');
+   name.value=user?.username||'Guest';name.required=true;name.maxLength=20;name.pattern='[A-Za-z0-9_]{3,20}';name.spellcheck=false;name.size=1;
+   name.oninput=()=>name.style.setProperty('--chars',Math.max(3,name.value.length));name.oninput();P().tint(name,level);title.append(name,emblem(idx,true));
+   const rank=el('div','career-rank',r.name);P().tint(rank,level);
+   bio.value=user?.bio||'';bio.rows=2;bio.maxLength=280;bio.placeholder='Add a bio…';
+   pronouns.value=user?.pronouns||'';pronouns.maxLength=40;pronouns.placeholder='Add pronouns';
+   banner.type='color';banner.value=user?.bannerColor||'#24242c';
+   const paint=()=>hero.style.setProperty('--banner',banner.value);paint();banner.oninput=paint;
+   for(const [field,label] of [[name,'Username'],[bio,'Bio'],[pronouns,'Pronouns'],[banner,'Banner color']]){
+    field.setAttribute('aria-label',label);field.title=label;field.disabled=!user;
+   }
+   ink.append(title,rank);
+   const tools=el('div','career-tools'),save=el('button','wp-action','Save changes'),feedback=el('small','wp-muted');
+   feedback.id='career-feedback';feedback.setAttribute('role','status');
+   save.hidden=true;main.oninput=()=>{save.hidden=false;feedback.textContent='';};
+   main.onsubmit=async e=>{
+    e.preventDefault();if(!user||save.disabled||save.hidden)return;
+    save.disabled=true;
+    try{await account.saveCareer({username:name.value.trim(),bio:bio.value,pronouns:pronouns.value,bannerColor:banner.value});}
+    catch(err){feedback.textContent=err.message;}finally{save.disabled=false;}
+   };
+   if(user){
+    ink.append(pronouns,bio);const pen=button('','career-pen',()=>{name.focus();name.select();});pen.title='Change username';pen.setAttribute('aria-label',pen.title);pen.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 16 12-12 4 4-12 12H4zM14 6l4 4"/></svg>';title.append(pen);
+    const picker=el('label','career-picker','Banner');picker.append(banner);tools.append(picker,button('Account settings','wp-action',()=>account.open()),button('Public profile','wp-action',()=>account.openProfile(user.id)),save);
+   }else tools.append(button('Sign in','wp-action',()=>account.open()));
+   main.dataset.uid=user?.id||'';if(user&&draft?.dataset.uid===String(user.id)&&draft.querySelector('button[type=submit]:not([hidden]):enabled')){for(const field of [name,bio,pronouns,banner])field.value=draft.querySelector('[aria-label="'+field.getAttribute('aria-label')+'"]').value;paint();name.oninput();save.hidden=false;}main.append(avatar,ink,tools);hero.append(main,feedback);
+   const progress=el('div','career-progress'),line=el('div','wp-xp-label');
+   line.append(el('strong','','Level '+level),el('span','',level===100?'Maximum level':fmt(end-xp)+' XP to go'));
+   if(level<100)line.append(el('strong','','Level '+(level+1)));
   const bar=el('div','wp-bar');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Level progress');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
   const percent=level>=100?100:Math.min(100,Math.max(0,100*(xp-start)/Math.max(1,end-start)));bar.setAttribute('aria-valuenow',String(Math.round(percent)));const fill=el('span');fill.style.width=percent+'%';bar.append(fill);
-  progress.append(line,bar,el('p','wp-muted',fmt(xp)+' total XP'));hero.append(progress);
-  const upcoming=el('div','wp-next');upcoming.append(el('p','wp-kicker','Next rank'));
-  if(next){const nr=el('div','wp-next-rank');nr.append(emblem(idx+1),el('strong','',next.name));upcoming.append(nr,el('p','wp-muted','Unlocks at level '+next.level));}
-  else upcoming.append(el('strong','','Highest rank reached'));
-  hero.append(upcoming);panel.append(hero);
-  const actions=el('div','wp-toolbar');
-  if(!window.WackyAccount?.user){actions.append(el('span','wp-guest','Guest preview · Sign in to save progress'),button('Sign in','wp-action',()=>window.WackyAccount?.open()));}
-  else if(Number.isInteger(state.rank)&&state.rank>0){actions.append(el('span','wp-guest','Global XP rank #'+fmt(state.rank)),button('XP leaderboard','wp-action',()=>P().board()));}
-  else actions.append(button('XP leaderboard','wp-action',()=>P().board()));
-  panel.append(actions);
-  const challenges=el('section','wp-section');challenges.append(sectionTitle('','Challenges','Daily goals reset at midnight Arizona time. Weekly goals reset on Mondays. Lifetime goals use your personal bests.'));
-  const tabs=el('div','wp-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Challenge period');
-  for(const [key,label] of [['daily','Daily'],['weekly','Weekly'],['lifetime','Lifetime'],['records','Records']]){
-   const b=button(label,'',()=>{tab=key;render();panel.querySelector('[data-wp-tab="'+key+'"]')?.focus();});b.dataset.wpTab=key;b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);
+   progress.append(line,bar);
+   const stats=el('div','career-stats');stats.append(el('strong','',fmt(xp)+' XP'));
+   if(user)stats.append(el('span','',Math.floor(user.playSeconds/3600||0)+'h '+Math.floor(user.playSeconds/60%60||0)+'m played'));
+   stats.append(button(state.rank?'#'+fmt(state.rank)+' on XP leaderboard':'XP leaderboard','wp-link',()=>P().board()));
+   hero.append(progress,stats);panel.append(hero);
+   const records=el('section','wp-section'),held=state.heldRecords||[];
+   records.append(sectionTitle('','Records held · '+held.length));
+   const grid=el('div','wp-challenges');
+   for(const item of held){const card=el('article','wp-challenge');card.append(el('h3','',item.title),el('strong','wp-kicker',item.display));grid.append(card);}
+   if(!held.length)grid.append(el('p','wp-muted',user?'Take the top spot outright to display a record here.':'Sign in to see your records.'));
+   records.append(grid);
+   if(state.records?.length){
+    const history=el('details','career-history');history.append(el('summary','','Record awards · '+state.records.length));
+    for(const a of state.records)history.append(el('p','wp-muted',a.title+' · +'+fmt(a.xp)+' XP'));
+    records.append(history);
+   }
+   panel.append(records);
   }
-  challenges.append(tabs);
+  const challenges=el('section','wp-section');
+  const period=quests?tab:'lifetime';
+  const items=Array.isArray(state[period])?state[period]:[];
+  if(quests){
+   challenges.append(el('p','wp-muted','Daily quests reset at midnight Arizona time. Weekly quests reset on Mondays.'));
+   const tabs=el('div','wp-tabs');
+   for(const [key,label] of [['daily','Daily'],['weekly','Weekly']]){
+    const b=button(label,'',()=>{tab=key;render();panel.querySelector('[data-wp-tab="'+key+'"]')?.focus();});b.dataset.wpTab=key;b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);
+   }
+   challenges.append(tabs);
+   if(!user)challenges.append(button('Sign in to earn XP','wp-action',()=>window.WackyAccount.open()));
+  }else challenges.append(sectionTitle('','Achievements · '+items.filter(x=>x.completed).length+' / '+items.length));
   const list=el('div','wp-challenges');
-  const items=Array.isArray(state[tab])?state[tab]:[];
-  if(tab==='lifetime')list.append(el('p','wp-muted','Earn 5 XP per 10 minutes of play and 10 bonus XP for playing the Game of the Week each day.'));
-  if(tab==='records')list.append(el('p','wp-muted','Take first place outright on a board with at least five players. Earn 250 to 5,000 XP once per board, including each Poly Track track. Krillion, playtime and Showdown are excluded.'));
-  if(!items.length)list.append(el('p','wp-muted','No '+(tab==='records'?'records':'challenges')+' available yet.'));
+  if(!items.length)list.append(el('p','wp-muted','No goals available yet.'));
   for(const item of items){
    const card=el('article','wp-challenge');const top=el('div','wp-challenge-top');top.append(el('h3','',item.title||'Challenge'));
    if(item.completed)top.append(el('span','wp-complete','Complete · +'+fmt(item.xp)+' XP'));else if(item.xp)top.append(el('span','wp-xp-tag','+'+fmt(item.xp)+' XP'));
    card.append(top);
    const cur=Number(item.current)||0,target=Number(item.target)||0;
-   if(target>0&&tab!=='records'){
+   if(target>0){
     const amount=item.lower?(cur>0?Math.min(100,target/cur*100):0):Math.min(100,Math.max(0,cur/target*100));
     const bar=el('div','wp-bar wp-small-bar');const fill=el('span');fill.style.width=(item.completed?100:amount)+'%';bar.append(fill);card.append(bar);
     card.append(el('p','wp-muted',item.lower?(cur?timeFormat(cur)+' / '+timeFormat(target)+' best':'No time recorded'):fmt(cur)+' / '+fmt(target)));
@@ -109,7 +142,7 @@
    if(game)card.append(button('Play '+(game.id==='cleggycar'?'Eggy Car':game.title),'wp-link',()=>P().play(game.id)));
    list.append(card);
   }
-  challenges.append(list);panel.append(challenges);
+  challenges.append(list);panel.append(challenges);if(quests)return;
   const track=el('section','wp-section');const heading=sectionTitle('','Level track','Explore all 100 levels. Cosmetic rewards unlock every five levels.');track.append(heading);
   const rewards=P().rewards||[],equipped=Number(state.equipped)||0;
   const control=el('div','wp-equipped');const active=rewards.find(x=>x.level===equipped);
@@ -133,7 +166,7 @@
   if(previousScroll!==undefined)rail.scrollLeft=previousScroll; if(selected===0){selected=level;requestAnimationFrame(()=>{const cell=rail.querySelector('[data-level="'+level+'"]');if(cell)rail.scrollLeft=Math.max(0,cell.offsetLeft-12);});}
  }
  async function load(){
-  const id=++request;panel.classList.add('wacky-progression');if(!state){panel.replaceChildren(el('p','wp-message','Loading progression…'));}
+  const id=++request;panel.classList.add('wacky-progression');if(!state&&!panel.querySelector('.career-main')){panel.replaceChildren(el('p','wp-message','Loading progression…'));}
   try{const result=await window.WackyAccount.api('/progression');if(id!==request)return;state=result;if(window.WackyAccount.user)P().paint(result.xp);selected=0;render();}
   catch(error){if(id!==request)return;state=null;render();}
  }
@@ -145,6 +178,6 @@
   finally{busy=false;const error=panel.querySelector('.wp-error')?.textContent;render();if(error){const n=el('p','wp-error',error);n.setAttribute('role','alert');panel.prepend(n);}const rail=panel.querySelector('.wp-levels');if(rail)rail.scrollLeft=scroll;}
  }
  window.addEventListener('wacky-game-change',e=>{if(!e.detail.playing&&!panel.hidden)setTimeout(()=>{if(!panel.hidden)void load();},1000);});
- window.addEventListener('wacky-progression-open',()=>{void load();});
+ window.addEventListener('wacky-progression-open',()=>{if(state)render();void load();});
  window.addEventListener('wacky-account-change',()=>{if(!panel.hidden){state=null;selected=0;void load();}else{state=null;}});
 })();

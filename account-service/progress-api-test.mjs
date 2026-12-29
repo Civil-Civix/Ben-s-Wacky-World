@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {progressAPI,featuredId} from './progress-api.mjs';
+import tracks from './poly-tracks.mjs';
 import {syncProgress} from './progression.mjs';
 const file=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 test('migration, XP board, guest preview, thresholds and cosmetic locks',async()=>{
@@ -24,5 +25,21 @@ test('migration, XP board, guest preview, thresholds and cosmetic locks',async()
  await get('/progression/equip',{me:{id:'b'},body:()=>({equipped:5})});
  assert.equal((await get('/progression/levels?ids=b')).players[0].equipped,5);
  assert.equal((await syncProgress(env,'b',now)).xp,1450);
+ assert.deepEqual((await get('/progression',{me:null})).heldRecords,[]);
+ assert.deepEqual((await get('/progression')).heldRecords,[]);
+ db.exec("INSERT INTO arcade_scores VALUES('bigtowertinysquare2','a',62000,1),('bigtowertinysquare2','b',67000,1),('slope','c',100,1)");
+ assert.deepEqual((await get('/progression',{me:{id:'b'}})).heldRecords,[]);
+ const poly=db.prepare("INSERT INTO poly_records(user_id,track,frames,recording,car_style,updated) VALUES(?,?,?,'','',1)");
+ poly.run('a',tracks[0].id,15005);
+ poly.run('b',tracks[0].id,16000);
+ assert.deepEqual((await get('/progression')).heldRecords,[
+  {title:'Big Tower Tiny Square 2',game:'bigtowertinysquare2',display:'1:02'},
+  {title:'Poly Track · '+tracks[0].name,game:'polytrack',display:'15.005s'}
+ ]);
+ poly.run('c',tracks[0].id,15005);
+ db.exec("UPDATE arcade_scores SET score=60000 WHERE game='bigtowertinysquare2' AND user_id='b'");
+ assert.deepEqual((await get('/progression')).heldRecords,[]);
+ db.exec("UPDATE users SET banned=1 WHERE id='c'");
+ assert.equal((await get('/progression',{me:{id:'b'}})).heldRecords.length,2);
  db.close();
 });

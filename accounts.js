@@ -7,7 +7,7 @@
  let boardMode='polytrack',boardAudience='everyone';
  let queue=Promise.resolve(),listGeneration=0,offset=0,searchTimer,retryAt=0,authGeneration=0,profileGeneration=0;
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wacky-account'):null;
- const note=(text,error=false)=>{$('#account-message').textContent=text;$('#account-message').classList.toggle('is-error',error);};
+ const note=(text,error=false)=>{const feedback=$('#career-feedback');if(feedback&&!$('#account-dialog').open)feedback.textContent=text;$('#account-message').textContent=text;$('#account-message').classList.toggle('is-error',error);};
  const duration=seconds=>{const minutes=Math.floor(seconds/60);return Math.floor(minutes/60)+'h '+(minutes%60)+'m';};
  const avatarURL=user=>API+'/avatars/'+encodeURIComponent(user.id)+'?v='+user.avatarVersion;
  function avatar(user,size=''){
@@ -24,7 +24,13 @@
   if(!response.ok){const error=new Error(result.error||'Please try again.');error.status=response.status;throw error;}
   return result;
  }
- window.WackyAccount={api,avatar,profileIcon,openProfile,open:openAccount,get user(){return me;}};
+ window.WackyAccount={api,avatar,saveCareer,profileIcon,openProfile,open:openAccount,get user(){return me;}};
+ async function saveCareer(data){
+  const id=me.id;
+  const result=await api('/me',{method:'PATCH',data});
+  if(me?.id!==id)return;
+  me=result.user;renderAccount();channel?.postMessage('changed');
+ }
  const accountDialog=$('#account-dialog');
  function openAccount(){renderAccount();note('');if(!accountDialog.open)accountDialog.showModal();$('.nav-settings').setAttribute('data-active','');if(!me)$('#auth-username').focus();}
  document.querySelectorAll('[data-open-account]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();if(button.matches('.nav-settings')){location.hash='career';return;}openAccount();}));

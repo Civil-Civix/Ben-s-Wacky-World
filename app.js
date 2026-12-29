@@ -96,7 +96,7 @@ function makeRandomCard(){
 
 function render() {
   clearInterval(randomArtTimer);randomArtObserver?.disconnect();
-  if(view==='progression'){document.title='Career | Wacky World';return;}
+  if(view==='progression'){document.title=(location.hash==='#quests'?'Quests':'Career')+' | Wacky World';return;}
   if(view==='leaderboard'){document.title="Leaderboard | Ben's Wacky World";return;}
   if (view === "ai") {document.title="AI | Ben\'s Wacky World";return;}
   if (view === "messages") {document.title = "Chat | Ben\'s Wacky World"; return;}
@@ -284,6 +284,7 @@ window.addEventListener('storage',event=>{if(event.key===newGamesSeenKey||event.
 function applyRoute() {
   let hash = location.hash.slice(1);
   if(hash==='career'||hash==='progression'){hash='progression';history.replaceState(null,'','#career');}
+  if(hash==='quests')hash='progression';
   const openAccount=hash==='account';if(openAccount||hash==='request'){hash='home';history.replaceState(null,'','#home');}
   if(['apps','app-favorites','app-recents','chat'].includes(hash)){hash='messages';history.replaceState(null,'','#messages');}
   view = ['all','online','new','favorites','recents','settings','progression','leaderboard','messages','ai'].includes(hash) ? hash : 'home';
@@ -308,7 +309,7 @@ function applyRoute() {
   if (view === 'home') window.startHomeTitle();
   document.querySelector('#settings-panel').hidden = !settingsOpen;
   document.querySelector('.nav-basic').toggleAttribute('data-active', settingsOpen);
-  for (const [selector, active] of [['.nav-home', view === 'home'], ['.nav-settings', view==='progression'], ['.nav-game', view!=='progression' && !settingsOpen && view !== 'home' && view !== 'leaderboard' && view !== 'messages' && view !== 'ai'], ['.nav-basic', settingsOpen], ['.nav-leaderboard', view === 'leaderboard'], ['.nav-messages', view === 'messages'], ['.nav-ai', view === 'ai']]) {
+  for (const [selector, active] of [['.nav-home', view === 'home'], ['.nav-settings', view==='progression'&&location.hash!=='#quests'], ['.nav-quests',location.hash==='#quests'], ['.nav-game', view!=='progression' && !settingsOpen && view !== 'home' && view !== 'leaderboard' && view !== 'messages' && view !== 'ai'], ['.nav-basic', settingsOpen], ['.nav-leaderboard', view === 'leaderboard'], ['.nav-messages', view === 'messages'], ['.nav-ai', view === 'ai']]) {
     const button = document.querySelector(selector);
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
