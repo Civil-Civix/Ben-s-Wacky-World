@@ -1,17 +1,20 @@
+import {awardRecords,isNewRecord} from './records.mjs';
 import {friendFilter} from './friends.mjs';
 const timed='bigtowertinysquare2';
 export const arcadeGames=new Set(['slope','cleggycar','reincarnage',timed,'subwaysurfers','stack','flappybird']);
 
-export async function saveArcade({env,me,now,data,fail,json}){
+export async function saveArcade({env,me,now,data,fail,json,progressionEnabled=false}){
  const {game,score}=data||{};
  if(!arcadeGames.has(game)||!Number.isSafeInteger(score)||score<=0||score>2147483647||
     (game===timed&&score%1000!==0))fail(400,'Invalid game or score.');
  const comparison=game===timed?'<':'>';
+ const newRecord=progressionEnabled && await isNewRecord(env,now,game,me.id,score);
  const result=await env.DB.prepare(
   'INSERT INTO arcade_scores(game,user_id,score,updated) VALUES(?,?,?,?) '+
   'ON CONFLICT(game,user_id) DO UPDATE SET score=excluded.score,updated=excluded.updated '+
   'WHERE excluded.score '+comparison+' arcade_scores.score'
  ).bind(game,me.id,score,now).run();
+ if(newRecord && result.meta.changes>0) await awardRecords(env,now,game,null,me.id);
  return json({improved:result.meta.changes>0});
 }
 

@@ -339,14 +339,18 @@
 
           setStatusNotice("Downloading WASM parts...");
           downloadAndMergeWasm()
-            .then((mergedWasm) => {
+            .then(async (mergedWasm) => {
               mergedWasmBlob = new Blob([mergedWasm], {
                 type: "application/wasm",
               });
 
               setStatusNotice("Starting game...");
 
+              // Leave the standard game boot available if the helper cannot load.
+              const args = await engine.preloadFile("score_bridge.gd", "/score_bridge.gd")
+                .then(() => ["--script", "/score_bridge.gd"], () => []);
               return engine.startGame({
+                args,
                 onProgress: function (current, total) {
                   if (current > 0 && total > 0) {
                     statusProgress.value = current;

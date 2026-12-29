@@ -159,7 +159,7 @@
    const top=document.createElement('div');top.className='public-profile-top';top.append(avatar(user,'large'));
    if(me&&me.id!==user.id){const dm=document.createElement('button');dm.type='button';dm.className='profile-message-button';profileIcon(dm,'message','Message');dm.addEventListener('click',()=>{profileDialog.close();window.WackyMessages?.dm(user);});const actions=document.createElement('div');actions.className='public-profile-buttons';const challenge=document.createElement('button');challenge.type='button';challenge.className='profile-challenge-button';profileIcon(challenge,'challenge','Challenge');challenge.title='Challenge to a 6v6 random battle';challenge.setAttribute('aria-label','Challenge '+user.username);challenge.addEventListener('click',()=>void window.WackyBattles?.challenge(user));actions.append(dm,challenge);window.WackyFriends?.mount(actions,user);top.append(actions);}
    if(me?.owner&&!user.owner){const manage=document.createElement('button');manage.type='button';manage.className='profile-message-button';manage.textContent='Manage';manage.addEventListener('click',()=>{profileDialog.close();window.WackyAdmin?.open(user.username);});(top.querySelector('.public-profile-buttons')||top).append(manage);}
-   const name=document.createElement('h2');name.id='public-profile-name';name.textContent=user.username;
+   const name=document.createElement('h2');name.id='public-profile-name';name.textContent=user.username;window.WackyProgress.badge(name,user.id);
    const identity=document.createElement('div');identity.className='public-profile-identity';identity.append(name,badge(user));
    const roles=document.createElement('div');roles.className='profile-roles';for(const role of user.roles||[]){const pill=document.createElement('span');pill.className='profile-role';pill.textContent=role.name;if(/^#[0-9a-f]{6}$/i.test(role.color))pill.style.setProperty('--role-color',role.color);roles.append(pill);}
    const pronouns=document.createElement('p');pronouns.className='public-pronouns';pronouns.textContent=user.pronouns||'';pronouns.hidden=!user.pronouns;
@@ -174,8 +174,8 @@
  function personRow(user,podium=false,position=user.rank){
   const button=document.createElement('button');button.type='button';button.className=podium?'podium-person place-'+position:'leaderboard-person';
   const rank=document.createElement('span');rank.className='rank';rank.textContent='#'+user.rank;
-  const name=document.createElement('strong');name.textContent=user.username;
-  const time=document.createElement('span');time.className='rank-time';time.textContent=Object.hasOwn(arcade,boardMode)?arcadeLabel(boardMode,user.score):boardMode==='krillion'?user.score.toLocaleString()+' points':boardMode==='showdown'?user.elo.toLocaleString()+' Elo':boardMode==='polytrack'?(user.frames/1000).toFixed(3)+'s':duration(user.playSeconds);
+  const name=document.createElement('strong');name.textContent=user.username;window.WackyProgress.badge(name,user.id);
+  const time=document.createElement('span');time.className='rank-time';time.textContent=boardMode==='xp'?user.xp.toLocaleString()+' XP':Object.hasOwn(arcade,boardMode)?arcadeLabel(boardMode,user.score):boardMode==='krillion'?user.score.toLocaleString()+' points':boardMode==='showdown'?user.elo.toLocaleString()+' Elo':boardMode==='polytrack'?(user.frames/1000).toFixed(3)+'s':duration(user.playSeconds);
   if(boardMode==='showdown')time.title=user.wins+' wins · '+user.losses+' losses';
   button.append(rank,avatar(user),name,badge(user),time);button.addEventListener('click',()=>void openProfile(user.id));
   if(podium||boardMode==='polytrack') {const row=document.createElement('div');row.className=podium?'podium-slot place-'+position:'replay-ranking';row.append(button);if(boardMode!=='polytrack')return row;const watch=document.createElement('button');watch.type='button';watch.className='watch-replay';watch.textContent='Watch replay';watch.addEventListener('click',()=>window.WackyPolyGame?.watch(user.replayId));row.append(watch);return row;}return button;
@@ -196,7 +196,7 @@
    $('#leaderboard-podium').replaceChildren(...data.top.map((u,i)=>personRow(u,true,i+1)));
    data.users.forEach(user=>$('#leaderboard-list').append(personRow(user)));
    offset+=data.users.length;$('#leaderboard-more').hidden=!data.hasMore;
-   $('#leaderboard-status').textContent=(Object.hasOwn(arcade,boardMode)?arcadeInfo(boardMode):boardMode==='krillion'?'Daily Krillion · '+data.date+'. First signed-in daily dive counts. Ties share a rank; practice does not count. Resets at midnight New York time.':boardMode==='showdown'?'Ranked battles start at 1,000 Elo. Wins raise your rating; losses lower it. Past battles count. Friend challenges are unranked.':boardMode==='polytrack'?'Best time per player on this track. Community submissions with replays; times are not server-verified.':'All-time game playtime. Select a player to view their profile.')+(offset?'':' No results yet.');
+   $('#leaderboard-status').textContent=(boardMode==='xp'?'Lifetime XP. Players keep earning XP after level 100.':Object.hasOwn(arcade,boardMode)?arcadeInfo(boardMode):boardMode==='krillion'?'Daily Krillion · '+data.date+'. First signed-in daily dive counts. Ties share a rank; practice does not count. Resets at midnight New York time.':boardMode==='showdown'?'Ranked battles start at 1,000 Elo. Wins raise your rating; losses lower it. Past battles count. Friend challenges are unranked.':boardMode==='polytrack'?'Best time per player on this track. Community submissions with replays; times are not server-verified.':'All-time game playtime. Select a player to view their profile.')+(offset?'':' No results yet.');
   }catch(error){if(generation===listGeneration)$('#leaderboard-status').textContent=error.message;}
   finally{if(generation===listGeneration)$('#leaderboard-more').disabled=false;}
  }
@@ -205,13 +205,12 @@
  window.addEventListener('wacky-friends-change',()=>{if(boardAudience==='friends'&&!$('#leaderboard-panel').hidden)void loadBoard();});
  const towerId='bigtowertinysquare2';
  const arcade={slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',bigtowertinysquare2:'Big Tower Tiny Square 2',subwaysurfers:'Subway Surfers',stack:'Stack',flappybird:'Flappy Bird'};
- const manual=new Set(['slope','reincarnage']);
  function arcadeLabel(id,score){
   if(id===towerId)return Math.floor(score/60000)+':'+String(score/1000%60).padStart(2,'0');
   return score.toLocaleString()+(id==='cleggycar'?' m':' points');
  }
  function arcadeInfo(id){
-  if(manual.has(id))return 'Self-reported scores. Use Submit score in the game toolbar while logged in.';
+  if(id==='slope')return 'Log in and beat the best saved in this browser to post a score. Scores are not server-verified.';
   return (id===towerId?'Fastest completion (minutes:seconds).':'Highest score per player.')+' Saved from the game while logged in. Scores are not server-verified.';
  }
  for(const [id,title] of Object.entries(arcade)){
@@ -219,26 +218,9 @@
   tab.type='button';tab.dataset.ranking=id;tab.textContent=title;tab.setAttribute('aria-pressed','false');
   $('.leaderboard-tabs').append(tab);
  }
- const submit=document.createElement('button');
- submit.type='button';submit.hidden=true;submit.textContent='Submit score';
- $('#report-game').before(submit);
  async function postBest(id,score){
   return api('/arcade/score',{method:'POST',data:{game:id,score},keepalive:true});
  }
- submit.onclick=async()=>{
-  const id=game;
-  if(!manual.has(id))return;
-  if(!me)return alert('Log in to submit a score.');
-  const value=prompt(arcade[id]+' · Enter your score. This leaderboard is self-reported.');
-  if(value===null)return;
-  if(!/^[0-9]+$/.test(value.trim())||Number(value)<1||Number(value)>2147483647)return alert('Enter a positive whole number.');
-  submit.disabled=true;
-  try{
-   const result=await postBest(id,Number(value));
-   alert(result.improved?'Personal best saved!':'Your existing best is equal or higher.');
-  }catch(error){alert(error.message);}
-  finally{submit.disabled=false;}
- };
  // Batch live distance/block events. Keep the best until it is acknowledged.
  const pending=new Map();
  function flushScore(entry){
@@ -257,20 +239,17 @@
  function flushAll(){pending.forEach(flushScore);}
  window.addEventListener('pagehide',flushAll);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll();});
- window.addEventListener('wacky-game-change',()=>{
-  submit.hidden=!manual.has(game);
-  flushAll();
- });
+ window.addEventListener('wacky-game-change',flushAll);
  window.addEventListener('message',event=>{
   const data=event.data;
-  if(!me||!game||!Object.hasOwn(arcade,game)||manual.has(game)||data?.type!=='bww:arcade-score'||data.game!==game||
+  if(!me||!game||!Object.hasOwn(arcade,game)||data?.type!=='bww:arcade-score'||data.game!==game||
    event.origin!==location.origin||!event.source||event.source!==$('#game-stage iframe')?.contentWindow||
    !Number.isSafeInteger(data.score)||data.score<1||data.score>2147483647)return;
-  const key=me.id+':'+game;
+  const key=me.id+':'+game+':'+Math.floor((Date.now()-25200000)/86400000);
   const entry=pending.get(key)||{owner:me.id,id:game,best:0,saved:0,errors:0};
   if(entry.best&&(game===towerId?data.score>=entry.best:data.score<=entry.best))return;
   entry.best=data.score;entry.errors=0;pending.set(key,entry);
-  if(game==='stack'||game==='cleggycar'){
+  if(game==='stack'||game==='cleggycar'||(game==='reincarnage'&&entry.saved>0)){
    if(!entry.timer&&!entry.sending)entry.timer=setTimeout(()=>flushScore(entry),3000);
   }else flushScore(entry);
  });

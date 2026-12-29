@@ -1,10 +1,11 @@
+import {awardRecords,isNewRecord} from './records.mjs';
 import {showdownRatings} from './showdown-elo.mjs';
 import {friendFilter} from './friends.mjs';
 import {inflateSync} from 'node:zlib';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import tracks from './poly-tracks.mjs';
 const trackIds=new Set(tracks.map(t=>t.id));
-export async function battleResult({request,env,now,body,fail,json}){
+export async function battleResult({request,env,now,body,fail,json,onWin}){
  if(request.method!=='POST')fail(405,'POST required.');
  if(!env.BATTLE_RESULT_SECRET)fail(503,'Battle rankings are not configured yet.');
  const d=await body(request),signature=request.headers.get('X-Battle-Signature')||'';
@@ -18,6 +19,7 @@ export async function battleResult({request,env,now,body,fail,json}){
  const found=await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE id IN (?,?) AND banned=0 AND suspended_until<=?').bind(winner,loser,now).first();
  if(found.n!==2)fail(400,'Player unavailable.');
  await env.DB.prepare('INSERT OR IGNORE INTO battle_results(battle_id,winner,loser,finished) VALUES(?,?,?,?)').bind(d.battleId,winner,loser,d.finished).run();
+ if(onWin)await onWin(winner);
  return json({ok:true});
 }
 export async function scoreRead({url,env,now,fail,json,publicUser,friendId=null}){
@@ -60,13 +62,15 @@ export function validRecording(value){
  return offset===bytes.length;
  }catch{return false;}
 }
-export async function polySubmit({request,env,me,now,body,fail,json}){
+export async function polySubmit({request,env,me,now,body,fail,json,progressionEnabled=false}){
  if(request.method!=='POST')fail(405,'POST required.');
  const d=await body(request,24000);
  if(!trackIds.has(d?.track)||!Number.isSafeInteger(d.frames)||d.frames<1000||d.frames>3600000||typeof d.recording!=='string'||d.recording.length<1||d.recording.length>20000||typeof d.carStyle!=='string'||d.carStyle.length>1024)fail(400,'Invalid track, time or replay.');
  if(!validRecording(d.recording)||! /^[A-Za-z0-9_-]*$/.test(d.carStyle))fail(400,'Invalid replay data.');
  const allowed=await env.DB.prepare('INSERT INTO poly_limits VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_submit=excluded.last_submit WHERE last_submit<=? RETURNING user_id').bind(me.id,now,now-3000).first();
  if(!allowed)fail(429,'Wait a few seconds before submitting another run.');
+ const newRecord=progressionEnabled && await isNewRecord(env,now,'polytrack',me.id,d.frames,d.track);
  const result=await env.DB.prepare('INSERT INTO poly_records(user_id,track,frames,recording,car_style,updated) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,track) DO UPDATE SET frames=excluded.frames,recording=excluded.recording,car_style=excluded.car_style,updated=excluded.updated WHERE excluded.frames<poly_records.frames').bind(me.id,d.track,d.frames,d.recording,d.carStyle,now).run();
+ if(newRecord && result.meta.changes>0) await awardRecords(env,now,'polytrack',d.track,me.id);
  return json({ok:true,improved:result.meta.changes>0});
 }

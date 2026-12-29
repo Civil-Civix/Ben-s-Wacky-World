@@ -12,7 +12,7 @@ const DB={
   return {
    async first(){return db.prepare(sql).get(...args)||null;},
    async all(){return {results:db.prepare(sql).all(...args)};},
-   async run(){return {meta:db.prepare(sql).run(...args)};}
+   async run(){return /^\s*(SELECT|WITH board AS)/i.test(sql)?this.all():{meta:db.prepare(sql).run(...args)};}
   };
  }};wrapper.all=()=>wrapper.bind().all();return wrapper;},
  async batch(items){return Promise.all(items.map(s=>s.run()));}
@@ -25,10 +25,15 @@ async function req(path,method='GET',data,extra={},bindings=env){
 }
 
 db.exec(readFileSync(new URL('./score-schema.sql',import.meta.url),'utf8'));
+for(const schema of ['arcade','krillion','progression'])db.exec(readFileSync(new URL('./'+schema+'.sql',import.meta.url),'utf8'));
 env.BATTLE_RESULT_SECRET='test-secret-only';
 const a=await req('/signup','POST',{username:'ScoreOne',password:'test-password',noRecovery:true});const aCookie=a.cookie.split(';')[0],aId=a.data.user.id;
 const b=await req('/signup','POST',{username:'ScoreTwo',password:'test-password',noRecovery:true});const bId=b.data.user.id;
 cookie=aCookie;
+assert.equal((await req('/arcade/score','POST',{game:'slope',score:83})).status,200);
+assert.equal((await req('/progression')).data.xp,700);
+assert.equal((await req('/progression/equip','POST',{equipped:100})).status,403);
+assert.equal((await req('/leaderboard?mode=xp')).data.top[0].xp,700);
 const payload={battleId:'battle-gen9randombattle-1',format:'gen9randombattle',rated:true,winner:'bww'+aId.replaceAll('-',''),loser:'bww'+bId.replaceAll('-',''),finished:Date.now()};
 const signed=d=>({'X-Battle-Signature':createHmac('sha256',env.BATTLE_RESULT_SECRET).update(JSON.stringify(d)).digest('hex'),Origin:'https://battle.test'});
 assert.equal((await req('/battle/results','POST',payload)).status,403);

@@ -1,3 +1,5 @@
+import {progressAPI,featuredId} from './progress-api.mjs';
+import {activityProgress,captureRun,syncProgress} from './progression.mjs';
 import {arcadeGames,arcadeBoard,saveArcade} from './arcade.mjs';
 import {inappropriate,maskPublicFields} from '../moderation.mjs';
 import {phone} from './phone.mjs';
@@ -66,7 +68,7 @@ export function validJPEG(bytes,maxDimension=256){
  }return false;
 }
 export default {
- async fetch(request,env){
+ async fetch(request,env,ctx){
   const url=new URL(request.url),path=url.pathname,now=Date.now();
   const origin=request.headers.get('Origin');
   const allowedOrigin=origin===env.ALLOWED_ORIGIN||
@@ -94,9 +96,21 @@ export default {
     return json({online:results[1].results[0].online});
    }
    let friendId=null;if(url.searchParams.get('scope')==='friends'&&['/leaderboard','/poly/board'].includes(path)){const viewer=await session(request,env,now);permitted(viewer,now);friendId=viewer.id;}
+   const progressArgs={path,request,url,env,now,json,fail,body,publicUser,friendId};
+   const settle=async task=>{
+    const safe=task.catch(error=>console.error('Progression sync failed',error.message));
+    if(ctx?.waitUntil)ctx.waitUntil(safe);else await safe;
+   };
+   if(request.method==='GET'&&(path==='/progression'||path==='/progression/levels'||(path==='/leaderboard'&&url.searchParams.get('mode')==='xp'))){
+    let viewer=null;
+    if(path==='/progression'){
+     try{viewer=await session(request,env,now);permitted(viewer,now);}catch(e){if(e.status!==401)throw e;}
+    }
+    return await progressAPI({...progressArgs,me:viewer});
+   }
    if(path==='/leaderboard'&&request.method==='GET'&&arcadeGames.has(url.searchParams.get('mode')))return await arcadeBoard({url,env,now,json,publicUser,friendId});
    if(path==='/leaderboard'&&request.method==='GET'&&url.searchParams.get('mode')==='krillion')return await krillionBoard({url,env,now,json,publicUser,friendId});
-   if(path==='/battle/results')return await battleResult({request,env,now,body,fail,json});
+   if(path==='/battle/results')return await battleResult({request,env,now,body,fail,json,onWin:id=>settle(syncProgress(env,id,now))});
    if(request.method==='GET'&&(['/poly/tracks','/poly/board','/poly/replays'].includes(path)||(path==='/leaderboard'&&url.searchParams.get('mode')==='showdown')))return await scoreRead({url,env,now,fail,json,publicUser,friendId});
    if(path==='/battle/verify')return await verifyBattle({request,env,now,body,fail,json});
    if(path==='/game-boosts'&&request.method==='GET'){const rows=await env.DB.prepare('SELECT game_id AS id,bonus FROM game_boosts WHERE bonus>0').all();return json({games:rows.results});}
@@ -150,7 +164,14 @@ export default {
    if(['/music/community','/music/community/audio'].includes(path)&&request.method==='GET')return await communityMusic({request,url,env,me:null,now,body,fail,json,cors});
    const me=await session(request,env,now);
    if(path!=='/logout')permitted(me,now);
-   if(path==='/arcade/score'&&request.method==='POST')return await saveArcade({env,me,now,data:await body(request,256),fail,json});
+   if(path==='/progression/equip'&&request.method==='POST')return await progressAPI({...progressArgs,me});
+   if(path==='/arcade/score'&&request.method==='POST'){
+    const data=await body(request,256);
+    const result=await saveArcade({env,me,now,data,fail,json,progressionEnabled:true});
+    await captureRun(env,me.id,now,data.game,data.score);
+    await settle(syncProgress(env,me.id,now));
+    return result;
+   }
    if(path.startsWith('/phone/'))return await phone({request,url,env,me,now,body,fail,json});
    if(path==='/krillion/ticket'&&request.method==='POST'){
     const ticket=randomBytes(32).toString('hex'),expires=now+86400000;
@@ -181,7 +202,11 @@ export default {
     return json({ok:true,username:target.username});
    }
    if(path.startsWith('/admin/'))return await admin({request,url,env,me,now,body,fail,json,games});
-   if(path==='/poly/best')return await polySubmit({request,env,me,now,body,fail,json});
+   if(path==='/poly/best'){
+    const result=await polySubmit({request,env,me,now,body,fail,json,progressionEnabled:true});
+    await settle(syncProgress(env,me.id,now));
+    return result;
+   }
    if(path.startsWith('/battle/'))return await battle({request,url,env,me,now,body,fail,json});
    if(path==='/ai')return await ai({request,url,env,me,now,body,fail,json});
    if(path.startsWith('/chat/')){const response=await chat({request,url,env,me,now,body,fail,json,validJPEG});if(response)return response;}
@@ -218,7 +243,7 @@ export default {
    }
    if(path==='/play/start'&&request.method==='POST'){
     const data=await body(request);if(!games.has(data.gameId))fail(400,'Choose a game.');
-    const lease=crypto.randomUUID();
+    const lease=crypto.randomUUID()+':'+data.gameId;
     const result=await env.DB.prepare('INSERT INTO activity(user_id,lease,last_seen,seq,accrued) VALUES(?,?,?,0,0) ON CONFLICT(user_id) DO UPDATE SET lease=excluded.lease,last_seen=excluded.last_seen,seq=0,accrued=0 WHERE activity.lease IS NULL OR activity.last_seen<?').bind(me.id,lease,now,now-65000).run();
     if(!result.meta.changes)fail(409,'Playtime is counting in another tab or device.');
     return json({lease});
@@ -226,8 +251,13 @@ export default {
    if(path==='/play/pulse'&&request.method==='POST'){
     const data=await body(request);
     if(typeof data.lease!=='string'||!Number.isSafeInteger(data.seq)||data.seq<1||!Number.isFinite(data.elapsed)||data.elapsed<0||data.elapsed>60000||typeof data.stop!=='boolean')fail(400,'Invalid timer update.');
-    const result=await env.DB.prepare('UPDATE activity SET accrued=CASE WHEN ?-last_seen BETWEEN 0 AND 65000 THEN MIN(?-last_seen,?) ELSE 0 END,last_seen=?,seq=?,lease=CASE WHEN ? THEN NULL ELSE lease END WHERE user_id=? AND lease=? AND seq=?').bind(now,now,Math.floor(data.elapsed),now,data.seq,data.stop?1:0,me.id,data.lease,data.seq-1).run();
-    if(!result.meta.changes)fail(409,'This timer is no longer active.');
+    const result=await env.DB.prepare('UPDATE activity SET accrued=CASE WHEN ?-last_seen BETWEEN 0 AND 65000 THEN MIN(?-last_seen,?) ELSE 0 END,last_seen=?,seq=?,lease=CASE WHEN ? THEN NULL ELSE lease END WHERE user_id=? AND lease=? AND seq=? RETURNING accrued').bind(now,now,Math.floor(data.elapsed),now,data.seq,data.stop?1:0,me.id,data.lease,data.seq-1).first();
+    if(!result)fail(409,'This timer is no longer active.');
+    const gameId=data.lease.split(':')[1];
+    await settle((async()=>{
+     if(gameId&&result.accrued>=1000)await activityProgress(env,me.id,now,gameId,Math.floor(result.accrued/1000),featuredId(now));
+     if(data.stop||Math.floor((me.play_ms+result.accrued)/600000)>Math.floor(me.play_ms/600000))await syncProgress(env,me.id,now);
+    })());
     const row=await env.DB.prepare('SELECT '+PUBLIC+' FROM users WHERE id=?').bind(me.id).first();return json({user:publicUser(row)});
    }
    fail(404,'Not found.');

@@ -96,6 +96,7 @@ function makeRandomCard(){
 
 function render() {
   clearInterval(randomArtTimer);randomArtObserver?.disconnect();
+  if(view==='progression'){document.title='Progression | Wacky World';return;}
   if(view==='leaderboard'){document.title="Leaderboard | Ben's Wacky World";return;}
   if (view === "ai") {document.title="AI | Ben\'s Wacky World";return;}
   if (view === "messages") {document.title = "Chat | Ben\'s Wacky World"; return;}
@@ -284,9 +285,11 @@ function applyRoute() {
   let hash = location.hash.slice(1);
   const openAccount=hash==='account';if(openAccount||hash==='request'){hash='home';history.replaceState(null,'','#home');}
   if(['apps','app-favorites','app-recents','chat'].includes(hash)){hash='messages';history.replaceState(null,'','#messages');}
-  view = ['all','online','new','favorites','recents','settings','leaderboard','messages','ai'].includes(hash) ? hash : 'home';
+  view = ['all','online','new','favorites','recents','settings','progression','leaderboard','messages','ai'].includes(hash) ? hash : 'home';
   updateNewGamesBadge(view==='new');
   const settingsOpen = view === 'settings';
+  document.querySelector('#progression-panel').hidden=view!=='progression';
+  if(view==='progression')window.dispatchEvent(new Event('wacky-progression-open'));
   window.showAccountPages(view);
   window.showMessages(view === 'messages');
   window.showAI(view === 'ai');
@@ -299,12 +302,12 @@ function applyRoute() {
   document.querySelector('#sort-wrap').hidden=false;
   search.placeholder = 'Search games…';
   document.querySelector('.search-wrap .sr-only').textContent = 'Search games';
-  document.querySelector('#catalog').hidden = settingsOpen || view === 'home' || view === 'leaderboard' || view === 'messages' || view === 'ai';
+  document.querySelector('#catalog').hidden = settingsOpen || view === 'progression' || view === 'home' || view === 'leaderboard' || view === 'messages' || view === 'ai';
   document.querySelector('#home-panel').hidden = view !== 'home';
   if (view === 'home') window.startHomeTitle();
   document.querySelector('#settings-panel').hidden = !settingsOpen;
   document.querySelector('.nav-basic').toggleAttribute('data-active', settingsOpen);
-  for (const [selector, active] of [['.nav-home', view === 'home'], ['.nav-game', !settingsOpen && view !== 'home' && view !== 'leaderboard' && view !== 'messages' && view !== 'ai'], ['.nav-basic', settingsOpen], ['.nav-leaderboard', view === 'leaderboard'], ['.nav-messages', view === 'messages'], ['.nav-ai', view === 'ai']]) {
+  for (const [selector, active] of [['.nav-home', view === 'home'], ['.nav-progress', view==='progression'], ['.nav-game', view!=='progression' && !settingsOpen && view !== 'home' && view !== 'leaderboard' && view !== 'messages' && view !== 'ai'], ['.nav-basic', settingsOpen], ['.nav-leaderboard', view === 'leaderboard'], ['.nav-messages', view === 'messages'], ['.nav-ai', view === 'ai']]) {
     const button = document.querySelector(selector);
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -378,7 +381,7 @@ function weeklyPick() {
   const ranked = new Set();
   for (const tab of document.querySelectorAll('.leaderboard-tabs [data-ranking]')) {
     const mode = tab.dataset.ranking;
-    if (mode !== 'playtime') ranked.add(mode === 'showdown' ? 'pokemonshowdown' : mode);
+    if (mode !== 'playtime' && mode !== 'xp') ranked.add(mode === 'showdown' ? 'pokemonshowdown' : mode);
   }
   return featuredGameAt(Date.now(), games.filter(g => ranked.has(g.id)));
 }
