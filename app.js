@@ -349,12 +349,56 @@ window.addEventListener('storage', event => {
 });
 window.addEventListener('popularitychange',()=>{if(gameSort==='popular')render();});
 applyRoute();
+// Monday midnight in Arizona (UTC-7 year-round). The launch week starts with Slope.
+function featuredGameAt(now, catalog) {
+  const week = Math.floor((now - Date.UTC(2026, 11, 28, 7)) / 604800000);
+  const pool = catalog.filter(g => g.id && g.url && g.title);
+  if (!pool.length) return null;
+  // Stable shuffle, independent of the order in the Games tab.
+  function order(id) {
+    let hash = 2166136261;
+    for (const c of id) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+    return hash >>> 0;
+  }
+  pool.sort((a,b) => order(a.id) - order(b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const start = Math.max(0, pool.findIndex(g => g.id === 'slope'));
+  return pool[(start + Math.max(0, week)) % pool.length];
+}
+
+function installWeeklyGame() {
+  const shortcuts = document.querySelector('.launch-grid');
+  if (!shortcuts || !games.length) return;
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'weekly-game';
+  card.innerHTML = '<img alt="" hidden><span><small>Game of the Week</small><strong></strong></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  const art = card.querySelector('img');
+  art.onerror = () => {art.hidden = true;};
+  let featured;
+  function refresh() {
+    const game = featuredGameAt(Date.now(), games);
+    if (!game || game === featured) return;
+    featured = game;
+    card.querySelector('strong').textContent = game.title;
+    card.setAttribute('aria-label','Play '+game.title+' - Game of the Week');
+    const path = imageMap[game.id];
+    art.hidden = !(typeof path === 'string' && path.startsWith('images/') && !path.includes('..'));
+    if (!art.hidden) art.src = path;
+  }
+  card.addEventListener('click', () => openGame(featured));
+  refresh();
+  shortcuts.after(card);
+  window.dispatchEvent(new Event('resize'));
+  document.addEventListener('visibilitychange',refresh);
+  setInterval(refresh,60000);
+}
+
 fetch('./game-images.json?v=20261116-phone-art').then(response => {
   if(!response.ok) throw new Error('Image map unavailable');
   return response.json();
 }).then(map => {
   if(map && typeof map === 'object' && !Array.isArray(map)) {imageMap = map; render();}
-}).catch(() => { /* Artwork is optional; blank cards remain usable. */ });
+}).catch(() => { /* Artwork is optional; blank cards remain usable. */ }).finally(installWeeklyGame);
 
 window.WackyBattleGame={open(){const game=games.find(g=>g.id==='pokemonshowdown');if(game)openGame(game);},close:closeGame};
 
