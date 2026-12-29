@@ -1,4 +1,4 @@
-import {progressAPI,featuredId,publicPins} from './progress-api.mjs';
+import {progressAPI,featuredId,publicCareer} from './progress-api.mjs';
 import {activityProgress,captureRun,syncProgress} from './progression.mjs';
 import {arcadeGames,arcadeBoard,saveArcade} from './arcade.mjs';
 import {inappropriate,maskPublicFields} from '../moderation.mjs';
@@ -126,7 +126,7 @@ export default {
    }
    if(path.startsWith('/profiles/')&&request.method==='GET'){
     const row=await env.DB.prepare('SELECT '+PUBLIC+' FROM users WHERE id=?').bind(path.slice(10)).first();
-    if(!row)fail(404,'Profile not found.');return json({user:{...publicUser(row),pins:await publicPins(env.DB,row.id)}});
+    if(!row)fail(404,'Profile not found.');return json({user:{...publicUser(row),career:await publicCareer(env.DB,row.id,now)}});
    }
    if(path.startsWith('/avatars/')&&request.method==='GET'){
     const row=await env.DB.prepare('SELECT data FROM avatars WHERE user_id=?').bind(path.slice(9)).first();

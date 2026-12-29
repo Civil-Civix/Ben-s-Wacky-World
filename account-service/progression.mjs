@@ -1,13 +1,13 @@
 
 const games={
  slope:{name:'Slope',daily:25,weekly:70,tiers:[10,25,50,70,100,150,200],rewards:[50,100,200,350,750,1500,3000]},
- cleggycar:{name:'Eggy Car',daily:100,weekly:250,tiers:[50,100,250,500],rewards:[50,100,200,400]},
- reincarnage:{name:'Reincarnage',daily:100,weekly:500,tiers:[50,100,500,1000],rewards:[50,100,200,400]},
- bigtowertinysquare2:{name:'Big Tower Tiny Square 2',daily:900000,weekly:600000,lower:true,tiers:[1200000,900000,600000,300000],rewards:[50,100,200,400]},
- subwaysurfers:{name:'Subway Surfers',daily:1000,weekly:5000,tiers:[500,1000,5000,10000],rewards:[50,100,200,400]},
- stack:{name:'Stack',daily:10,weekly:25,tiers:[5,10,25,50],rewards:[50,100,200,400]},
- flappybird:{name:'Flappy Bird',daily:5,weekly:15,tiers:[3,5,15,30],rewards:[50,100,200,400]},
- krillion:{name:'Krillion',daily:300,weekly:500,tiers:[100,300,500,700],rewards:[50,100,250,500]},
+ cleggycar:{name:'Eggy Car',daily:300,weekly:600,tiers:[50,100,250,500],rewards:[50,100,200,400]},
+ reincarnage:{name:'Reincarnage',daily:500,weekly:1000,tiers:[50,100,500,1000],rewards:[50,100,200,400]},
+ bigtowertinysquare2:{name:'Big Tower Tiny Square 2',daily:600000,weekly:360000,lower:true,tiers:[1200000,900000,600000,300000],rewards:[50,100,200,400]},
+ subwaysurfers:{name:'Subway Surfers',daily:5000,weekly:15000,tiers:[500,1000,5000,10000],rewards:[50,100,200,400]},
+ stack:{name:'Stack',daily:50,weekly:100,tiers:[5,10,25,50],rewards:[50,100,200,400]},
+ flappybird:{name:'Flappy Bird',daily:20,weekly:40,tiers:[3,5,15,30],rewards:[50,100,200,400]},
+ krillion:{name:'Krillion',daily:420,weekly:595,tiers:[100,300,500,700],rewards:[50,100,250,500]},
  polytrack:{name:'Poly Track',daily:1,weekly:3,tiers:[1,3,7,12,17],rewards:[50,100,200,400,750]},
  showdown:{name:'Pokémon Showdown',daily:1,weekly:3,tiers:[1,3,10,25,50],rewards:[50,100,200,400,750]}
 };

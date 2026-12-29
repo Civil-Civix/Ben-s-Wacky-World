@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {progressAPI,featuredId,publicPins} from './progress-api.mjs';
+import {progressAPI,featuredId,publicCareer,publicPins} from './progress-api.mjs';
 import tracks from './poly-tracks.mjs';
 import {syncProgress} from './progression.mjs';
 const file=f=>readFileSync(new URL(f,import.meta.url),'utf8');
@@ -28,6 +28,15 @@ test('migration, XP board, guest preview, thresholds and cosmetic locks',async()
  await assert.rejects(save(['slope:100']),/Earn/);
  await assert.rejects(get('/progression/pins',{me:null}),/Sign in/);
  assert.deepEqual((await get('/progression')).pins,pins);
+ db.exec('PRAGMA query_only=ON');
+ const career=await publicCareer(env.DB,'a',now);
+ db.exec('PRAGMA query_only=OFF');
+ assert.deepEqual(Object.keys(career).sort(),['heldRecords','lifetime','pins','xp']);
+ assert.deepEqual(career.pins,pins);
+ assert.equal(career.xp,700);
+ assert.equal(career.lifetime.find(a=>a.id==='slope:70').completed,true);
+ assert.equal(career.lifetime.find(a=>a.id==='slope:100').completed,false);
+ assert.ok(career.lifetime.every(a=>!('current' in a)&&a.id!=='playtime'));
  await save([]);
  assert.deepEqual((await get('/progression')).pins,[]);
  const preview=await get('/progression',{me:null});
@@ -53,6 +62,7 @@ test('migration, XP board, guest preview, thresholds and cosmetic locks',async()
   {title:'Big Tower Tiny Square 2',game:'bigtowertinysquare2',display:'1:02'},
   {title:'Poly Track · '+tracks[0].name,game:'polytrack',display:'15.005s'}
  ]);
+ assert.deepEqual((await publicCareer(env.DB,'a',now)).heldRecords,(await get('/progression')).heldRecords);
  poly.run('c',tracks[0].id,15005);
  db.exec("UPDATE arcade_scores SET score=60000 WHERE game='bigtowertinysquare2' AND user_id='b'");
  assert.deepEqual((await get('/progression')).heldRecords,[]);

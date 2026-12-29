@@ -81,3 +81,24 @@ test('Krillion and Poly Track triggers preserve daily results and featured bonus
  assert.equal(result.lifetime.find(c=>c.id==='polytrack:1').completed,true);
  db.close();
 });
+
+test('full quest rotations use the harder targets and preserve XP and multiplayer goals',()=>{
+ const targets={
+  cleggycar:[300,600],reincarnage:[500,1000],bigtowertinysquare2:[600000,360000],
+  subwaysurfers:[5000,15000],stack:[50,100],flappybird:[20,40],krillion:[420,595],
+  polytrack:[1,3],showdown:[1,3]
+ };
+ for(const [index,period] of ['daily','weekly'].entries()){
+  const seen=new Set();
+  for(let i=0;i<9;i++){
+   const list=progressPreview(now+i*86400000*(index?7:1))[period];
+   assert.deepEqual(list.map(c=>c.xp),index?[400,500,600,700,800,900,1000]:[100,200,300]);
+   for(const c of list){
+    assert.equal(c.target,targets[c.game]?.[index],c.game);
+    assert.equal(!!c.lower,c.game==='bigtowertinysquare2');
+    seen.add(c.game);
+   }
+  }
+  assert.deepEqual(seen,new Set(Object.keys(targets)));
+ }
+});

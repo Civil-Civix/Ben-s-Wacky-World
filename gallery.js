@@ -7,7 +7,7 @@
   const shelf=make('div','public-awards');shelf.hidden=!items?.length;
   for(const item of items||[])shelf.append(medal(item));return shelf;
  };
- window.careerGallery=(panel,state)=>{
+ window.careerGallery=(panel,state,visitor=false)=>{
   const items=state.lifetime.filter(i=>i.game),won=items.filter(i=>i.completed);
   const gallery=make('section','collection'),head=make('div','collection-head'),detail=make('div','award-detail'),grid=make('div','award-grid'),pins=make('div','pin-row');
   const btn=(title,action)=>{const b=make('button','',title);b.type='button';b.onclick=action;return b};
@@ -19,7 +19,7 @@
    for(const item of pinned()){
     const b=btn('',()=>{filter.value='all';selected=item;draw();detail.scrollIntoView({block:'nearest'})});b.append(medal(item));b.title=item.title;pins.append(b);
    }
-   for(let i=pinned().length;i<3;i++){
+   if(visitor){pins.hidden=!pinned().length;return;}for(let i=pinned().length;i<3;i++){
     const b=btn('+',()=>{filter.value=won.length?'earned':'all';selected=won.find(x=>!state.pins?.includes(x.id))||selected;draw();detail.scrollIntoView({block:'center'});detail.querySelector('button')?.focus({preventScroll:true})});
     b.title='Choose an achievement to pin';b.setAttribute('aria-label',b.title);pins.append(b);
    }
@@ -48,8 +48,8 @@
    detail.replaceChildren();const copy=make('div','award-copy'),actions=make('div','award-actions');
    const rare=pct(i);const rate=typeof rare==='number'?(rare>0&&rare<0.1?'<0.1':+rare.toFixed(1))+'% of players earned this':'';
    const format=n=>i.lower?Math.floor(n/60000)+':'+String(Math.floor(n/1000)%60).padStart(2,'0'):Number(n).toLocaleString();
-   copy.append(make('small','', (i.completed?'Earned':'Locked')+'  ·  +'+i.xp+' XP'),make('h3','',i.title),make('p','wp-muted',[i.completed?'':(i.lower?'Best time ':'')+format(i.current||0)+' / '+format(i.target),rate].filter(Boolean).join('  ·  ')));
-   if(i.completed){
+   copy.append(make('small','', (i.completed?'Earned':'Locked')+'  ·  '+i.xp+' XP'),make('h3','',i.title),make('p','wp-muted',[i.completed||visitor?'':(i.lower?'Best time ':'')+format(i.current||0)+' / '+format(i.target),rate].filter(Boolean).join('  ·  ')));
+   if(visitor){detail.append(medal(i),copy);return;}if(i.completed){
     const pinnedNow=state.pins?.includes(i.id),full=!pinnedNow&&state.pins?.length>=3;
     const pin=btn(pinnedNow?'Unpin':full?'Showcase full':'Pin to profile',async()=>{
      if(saving||full)return;saving=true;pin.disabled=true;

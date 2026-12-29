@@ -45,6 +45,17 @@ function heldRecord({game,board,value}){
  const display=game==='bigtowertinysquare2'?Math.floor(value/60000)+':'+String(Math.floor(value/1000)%60).padStart(2,'0'):value.toLocaleString('en-US')+(game==='cleggycar'?' m':' points');
  return {title:gameNames[game],game,display};
 }
+export async function publicCareer(db,userId,now){
+ const [total,held,events,saved]=await db.batch([
+  db.prepare('SELECT xp FROM xp_totals WHERE user_id=?').bind(userId),
+  db.prepare(heldSQL).bind(userId,now,userId,now,userId,now),
+  db.prepare('SELECT event_key FROM xp_events WHERE user_id=? AND event_key IN ('+keys.map(()=>'?').join(',')+')').bind(userId,...keys),
+  db.prepare(pinSQL).bind(userId)
+ ]);
+ const earned=new Set(events.results.map(e=>e.event_key.slice('milestone:'.length)));
+ const lifetime=progressPreview(now).lifetime.filter(a=>awards.has(a.id)).map(({current,...item})=>({...item,completed:earned.has(item.id)}));
+ return {xp:total.results[0]?.xp||0,heldRecords:held.results.map(heldRecord).filter(Boolean),lifetime,pins:pinned(saved.results[0]).filter(id=>earned.has(id))};
+}
 export function featuredId(now){
  const order=id=>{let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
  const pool=[...arcadeGames,'polytrack','pokemonshowdown','krillion'].sort((a,b)=>order(a)-order(b));

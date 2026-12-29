@@ -12,6 +12,49 @@
   if(desc)box.append(el('p','wp-muted',desc));return box;
  }
  function rankIndex(level){const ranks=P().ranks||[];let i=0;ranks.forEach((r,j)=>{if(level>=r.level)i=j;});return i;}
+ function appendStats(panel,hero,state,user,visitor){
+   const xp=Number(state.xp)||0,level=P().level(xp),start=P().threshold(level),end=level<100?P().threshold(level+1):start;
+   const progress=el('div','career-progress'),line=el('div','wp-xp-label');
+   line.append(el('strong','','Level '+level),el('span','',level===100?'Maximum level':fmt(end-xp)+' XP to go'));
+   if(level<100)line.append(el('strong','','Level '+(level+1)));
+  const bar=el('div','wp-bar');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Level progress');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
+  const percent=level>=100?100:Math.min(100,Math.max(0,100*(xp-start)/Math.max(1,end-start)));bar.setAttribute('aria-valuenow',String(Math.round(percent)));const fill=el('span');fill.style.width=percent+'%';bar.append(fill);
+   progress.append(line,bar);
+   const stats=el('div','career-stats');stats.append(el('strong','',fmt(xp)+' XP'));
+   if(user)stats.append(el('span','',Math.floor(user.playSeconds/3600||0)+'h '+Math.floor(user.playSeconds/60%60||0)+'m played'));
+   if(!visitor)stats.append(button(state.rank?'#'+fmt(state.rank)+' on XP leaderboard':'XP leaderboard','wp-link',()=>P().board()));
+   hero.append(progress,stats);panel.append(hero);
+   const records=el('section','trophy-room'),held=state.heldRecords||[];
+   records.append(sectionTitle('','Trophy shelf · '+held.length));
+   const grid=el('div','trophy-shelf');
+   function cup(){
+    const wrap=el('div');wrap.innerHTML='<svg class="cup" viewBox="0 0 64 72" aria-hidden="true"><path d="M18 12H5q0 24 21 24M46 12h13q0 24-21 24" fill="none" stroke="#ef9f3a" stroke-width="5"/><path fill="#ffc43c" d="M14 6h36q0 30-15 35v11h9v5H20v-5h9V41Q14 37 14 6"/><path fill="#f39130" d="M42 6h8q0 31-18 36 9-12 10-36"/><path fill="#fff3b3" d="M12 5h40v5H12zm20 9 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/><path fill="#844631" d="M16 56h32v10H16z"/><path fill="#ffde70" d="M23 58h18v5H23z"/></svg>';return wrap.firstChild;
+   }
+   for(const item of held){const card=el('article');card.append(cup(),el('h3','',item.title),el('strong','wp-kicker',item.display));grid.append(card);}
+   if(!held.length)grid.append(cup(),el('p','wp-muted',visitor?'No records held right now.':user?'Take the top spot outright to display a record here.':'Sign in to see your records.'));
+   records.append(grid);
+   if(state.records?.length){
+    const history=el('details','career-history');history.append(el('summary','','Record awards · '+state.records.length));
+    for(const a of state.records)history.append(el('p','wp-muted',a.title+' · +'+fmt(a.xp)+' XP'));
+    records.append(history);
+   }
+   panel.append(records);
+
+ }
+ window.showPlayerCareer=(host,user,parts)=>{
+  const {top,identity,pronouns,status,roles,bio,favorite,details}=parts;
+  const data=user.career,level=P().level(data.xp),rank=P().rank(level);
+  const hero=el('section','career-card'),main=el('div','career-main'),photo=el('div','career-photo'),copy=el('div','career-copy');
+  const crest=el('span','wp-emblem');crest.append(window.careerRank(rankIndex(level)));
+  hero.style.setProperty('--banner',user.bannerColor||'#24242c');
+  photo.append(top.firstElementChild);identity.className='career-name';identity.append(crest);
+  const title=el('strong','career-rank',rank.name);P().tint(title,level);
+  copy.append(identity,title,pronouns,bio,roles);top.className='visitor-tools';top.prepend(status);
+  main.append(photo,copy,top);hero.append(main);
+  host.className='wacky-progression';host.replaceChildren();
+  appendStats(host,hero,data,user,true);
+  window.careerGallery(host,data,true);host.append(favorite,details);
+ };
  function render(){
   if(!P())return;
   const draft=panel.querySelector('.career-main');const previousScroll=panel.querySelector('.wp-levels')?.scrollLeft; panel.classList.add('wacky-progression');panel.replaceChildren();
@@ -53,34 +96,10 @@
    };
    if(user){
     ink.append(pronouns,bio);const pen=button('','career-pen',()=>{name.focus();name.select();});pen.title='Change username';pen.setAttribute('aria-label',pen.title);pen.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 16 12-12 4 4-12 12H4zM14 6l4 4"/></svg>';title.append(pen);
-    const picker=el('label','career-picker','Banner');picker.append(banner);tools.append(picker,button('Account settings','wp-action',()=>account.open()),button('Public profile','wp-action',()=>account.openProfile(user.id)),save);
+    const picker=el('label','career-picker');picker.title='Change banner color';picker.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c4 0-2-6 4-6 7 0 6-12-4-12Z"/><path stroke-linecap="round" d="M7 12h.1M9 8h.1M14 7h.1M17 10h.1"/></svg>';picker.append(banner);tools.append(picker,button('Account settings','wp-action',()=>account.open()),button('Public profile','wp-action',()=>account.openProfile(user.id)),save);
    }else tools.append(button('Sign in','wp-action',()=>account.open()));
    main.dataset.uid=user?.id||'';if(user&&draft?.dataset.uid===String(user.id)&&draft.querySelector('button[type=submit]:not([hidden]):enabled')){for(const field of [name,bio,pronouns,banner])field.value=draft.querySelector('[aria-label="'+field.getAttribute('aria-label')+'"]').value;paint();name.oninput();save.hidden=false;}main.append(avatar,ink,tools);hero.append(main,feedback);
-   const progress=el('div','career-progress'),line=el('div','wp-xp-label');
-   line.append(el('strong','','Level '+level),el('span','',level===100?'Maximum level':fmt(end-xp)+' XP to go'));
-   if(level<100)line.append(el('strong','','Level '+(level+1)));
-  const bar=el('div','wp-bar');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Level progress');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
-  const percent=level>=100?100:Math.min(100,Math.max(0,100*(xp-start)/Math.max(1,end-start)));bar.setAttribute('aria-valuenow',String(Math.round(percent)));const fill=el('span');fill.style.width=percent+'%';bar.append(fill);
-   progress.append(line,bar);
-   const stats=el('div','career-stats');stats.append(el('strong','',fmt(xp)+' XP'));
-   if(user)stats.append(el('span','',Math.floor(user.playSeconds/3600||0)+'h '+Math.floor(user.playSeconds/60%60||0)+'m played'));
-   stats.append(button(state.rank?'#'+fmt(state.rank)+' on XP leaderboard':'XP leaderboard','wp-link',()=>P().board()));
-   hero.append(progress,stats);panel.append(hero);
-   const records=el('section','trophy-room'),held=state.heldRecords||[];
-   records.append(sectionTitle('','Trophy shelf · '+held.length));
-   const grid=el('div','trophy-shelf');
-   function cup(){
-    const wrap=el('div');wrap.innerHTML='<svg class="cup" viewBox="0 0 64 72" aria-hidden="true"><path d="M18 12H5q0 24 21 24M46 12h13q0 24-21 24" fill="none" stroke="#ef9f3a" stroke-width="5"/><path fill="#ffc43c" d="M14 6h36q0 30-15 35v11h9v5H20v-5h9V41Q14 37 14 6"/><path fill="#f39130" d="M42 6h8q0 31-18 36 9-12 10-36"/><path fill="#fff3b3" d="M12 5h40v5H12zm20 9 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/><path fill="#844631" d="M16 56h32v10H16z"/><path fill="#ffde70" d="M23 58h18v5H23z"/></svg>';return wrap.firstChild;
-   }
-   for(const item of held){const card=el('article');card.append(cup(),el('h3','',item.title),el('strong','wp-kicker',item.display));grid.append(card);}
-   if(!held.length)grid.append(cup(),el('p','wp-muted',user?'Take the top spot outright to display a record here.':'Sign in to see your records.'));
-   records.append(grid);
-   if(state.records?.length){
-    const history=el('details','career-history');history.append(el('summary','','Record awards · '+state.records.length));
-    for(const a of state.records)history.append(el('p','wp-muted',a.title+' · +'+fmt(a.xp)+' XP'));
-    records.append(history);
-   }
-   panel.append(records);
+   appendStats(panel,hero,state,user,false);
   }
   if(quests){window.renderQuests(panel,state);return;}
   window.careerGallery(panel,state);

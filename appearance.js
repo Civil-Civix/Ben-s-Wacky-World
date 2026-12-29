@@ -6,6 +6,7 @@
 
   // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
   const glyphs = {
+    '.nav-quests,.home-quests':'M4 0h4v1h2v1h1v10H1V2h1V1h2ZM3 3v7h6V3ZM4 6h1v1h1V6h1V5h1v2H7v1H6v1H5V8H4Z',
     '.nav-home':'M5 1h2v1h1v1h1v1h1v1h1v2h-1v4H7V7H5v4H2V7H1V5h1V4h1V3h1V2h1Z',
     '.nav-game,.launch-tile[href="#all"]':'M2 3h8v1h1v3h1v3H9V9H8V8H4v1H3v1H0V7h1V4h1ZM3 4v1H2v1h1v1h1V6h1V5H4V4ZM8 4v1h1V4ZM9 6v1h1V6Z',
     '.nav-messages,.launch-tile[href="#messages"]':'M2 1h8v1h1v6h-1v1H5v1H4v1H2V8H1V2h1ZM3 4v1h6V4ZM3 6v1h4V6Z',

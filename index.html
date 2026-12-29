@@ -23,15 +23,15 @@
   <script defer src="home.js?v=career1"></script>
   <script defer src="popularity.js?v=20261022-dual-host"></script>
   <script defer src="weekly-track.js?v=20261102-summer4"></script>
-  <link rel="stylesheet" href="progression.css?v=career3">
+  <link rel="stylesheet" href="progression.css?v=career4">
   <link rel="stylesheet" href="levels.css?v=career1">
   <script defer src="levels.js?v=career1"></script>
-  <script defer src="accounts.js?v=career3"></script>
+  <script defer src="accounts.js?v=career4"></script>
   <link rel="stylesheet" href="quests.css?v=1">
   <script defer src="medals.js?v=1"></script>
-  <script defer src="gallery.js?v=1"></script>
+  <script defer src="gallery.js?v=4"></script>
   <script defer src="quests.js?v=1"></script>
-  <script defer src="progression.js?v=career3"></script>
+  <script defer src="progression.js?v=career4"></script>
   <script defer src="friends.js?v=career1"></script>
   <script defer src="phone.js?v=20261117-lobby-modes"></script>
   <script defer src="admin.js?v=20261103-password-reset"></script>
@@ -41,11 +41,11 @@
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="ai.js?v=20261102-math-crimson"></script>
   <script defer src="game-downloads.js?v=20261115-phone"></script>
-  <script defer src="app.js?v=career3"></script>
+  <script defer src="app.js?v=career4"></script>
   <script defer src="battles.js?v=20260930-polish"></script>
   <script defer src="sort-menu.js?v=20260919-menu"></script>
   <script defer src="background-effects.js?v=pixel-sun1"></script>
-  <script defer src="appearance.js?v=pixel-sun1"></script>
+  <script defer src="appearance.js?v=pixel-sun2"></script>
   <link rel="stylesheet" href="music.css?v=20261107-music-shelves">
   <script defer src="music.js?v=20261108-reactivity-controls"></script>
   <script defer src="community-music.js?v=20261108-reactivity-controls"></script>
@@ -118,6 +118,7 @@
       <a class="launch-tile" href="#settings" aria-label="Open Settings"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.6 2.4-2 .9-2.2-.7-2 3.4L4 10.7v2.6l-1.8 1.7 2 3.4 2.2-.7 2 .9L9 21h6l.6-2.4 2-.9 2.2.7 2-3.4-1.8-1.7v-2.6L21.8 9l-2-3.4-2.2.7-2-.9L15 3Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9c-8-5-13 1-12 8 1 9 6 12 13 11 7 1 12-2 13-11 1-7-4-13-12-8M16 9c-2-4 0-6 4-7"/><path d="m8 13 5 4H7Zm16 0-5 4h6ZM8 21l4 3 4-2 4 2 4-3"/></svg><span>Settings</span></a>
       <a class="launch-tile" href="#career" aria-label="Open Career"><span data-account-avatar aria-hidden="true"></span><span>Career</span></a>
     </div>
+<a class="home-quests" href="#quests" aria-label="Quests" title="Quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/></svg><span>Daily &amp; weekly quests</span><b aria-hidden="true">→</b></a>
 <details class="home-updates">
       <summary><span class="updates-summary-text"><strong>What’s new</strong><span>Guest chat &amp; reply notifications</span></span><span class="updates-expand" aria-hidden="true">+</span></summary>
       <div class="updates-log">
@@ -359,7 +360,7 @@
   <dialog id="group-leave-picker" class="chat-dialog" aria-labelledby="group-leave-title"><h2 id="group-leave-title">Leave this group?</h2><p>You will no longer see its messages. You cannot rejoin this group in this version.</p><p id="group-leave-error" role="status"></p><div class="chat-dialog-actions"><button id="group-leave-cancel" type="button">Cancel</button><button id="group-leave-confirm" type="button">Leave group</button></div></dialog>
   <dialog id="emoji-picker" class="chat-dialog" aria-labelledby="emoji-title"><div class="emoji-heading"><h2 id="emoji-title">Choose an emoji</h2><button id="emoji-close" type="button" aria-label="Close emoji picker">×</button></div><div id="emoji-grid"></div><p>For more emojis on Windows, press Windows + period.</p></dialog>
   <dialog id="dm-picker" aria-labelledby="dm-picker-title"><h2 id="dm-picker-title">Start a direct message</h2><label for="messages-search">Find someone</label><input id="messages-search" placeholder="Search usernames" maxlength="20" autocomplete="off"><p>Type at least two letters.</p><div id="dm-picker-results" aria-live="polite"></div><form method="dialog"><button>Cancel</button></form></dialog>
-  <dialog id="public-profile" aria-label="Public profile"><div class="public-profile-banner" aria-hidden="true"></div><div id="public-profile-content"></div><footer class="public-profile-footer"><button id="public-profile-close" type="button" aria-label="Close profile">Close</button></footer></dialog>
+  <dialog id="public-profile" aria-label="Player career"><div id="public-profile-content"></div><footer class="public-profile-footer"><button id="public-profile-close" type="button" aria-label="Close career">Close</button></footer></dialog>
   <dialog id="server-picker" aria-labelledby="server-heading"><h2 id="server-heading">Choose a server</h2><p>Choose a server to continue.</p><div id="server-choices"></div><button type="button" id="server-cancel">Cancel</button></dialog>
   <dialog id="player" aria-labelledby="game-title">
     <header class="player-bar" id="player-toolbar">

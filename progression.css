@@ -181,3 +181,42 @@ body .sidebar:has(.nav-quests){gap:clamp(6px,calc(10vh - 53px),26px);overflow-y:
 
 @media(min-width:601px) and (max-width:850px){.award-grid{grid-template-columns:repeat(7,1fr)}}
 @media(max-width:390px){.award-grid{grid-template-columns:repeat(4,1fr)}}
+
+#progression-panel.wacky-progression,#leaderboard-panel{--rail:64px;max-width:1350px;margin-inline:max(var(--rail),calc((100% - 1350px + var(--rail))/2)) auto}
+@media(max-width:700px){#progression-panel.wacky-progression,#leaderboard-panel{--rail:54px}}
+.career-main .career-picker{width:42px;height:42px;display:grid;place-items:center;position:relative;border:2px solid #fff9;border-radius:50%;background:linear-gradient(#0004,#0004),var(--banner);color:white;align-self:center;padding:0;overflow:hidden}
+.career-picker input.career-color{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.career-picker:focus-within{outline:3px solid white;outline-offset:3px}
+.career-tools{align-items:center}
+.career-main .career-photo{display:grid;place-items:center;justify-self:center}
+.career-photo:is(button):not(:disabled):after{content:'';box-sizing:border-box;left:9%;bottom:9%;transform:translate(-50%,50%);width:36px;height:36px;border:3px solid #101426;background:linear-gradient(currentColor,currentColor) center/14px 3px no-repeat,linear-gradient(currentColor,currentColor) center/3px 14px no-repeat,var(--accent);color:var(--accent-ink,#fff)}
+.pin-row button{display:grid;place-items:center;line-height:1}
+.home-quests{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:fit-content;color:var(--text);background:var(--panel);padding:11px 19px;border:1px solid var(--line);border-radius:24px;text-decoration:none;font-weight:650;font-size:14px}
+.home-quests:hover{border-color:var(--accent)}
+.home-quests b,.home-quests svg{color:var(--accent-text,var(--accent))}
+.home-quests svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.home-quests .pixel-glyph,:root[data-effect=pixelated] .home-quests svg:not(.pixel-glyph){display:none}
+:root[data-effect=pixelated] :is(.nav-quests,.home-quests) svg.pixel-glyph{display:block;fill:currentColor;stroke:none;shape-rendering:crispEdges}
+:root[data-effect=pixelated] :is(.home-quests,.qb-card,.qb-summary,.collection,.award-detail,.career-card){border-radius:3px;image-rendering:pixelated}
+#public-profile{width:min(1140px,calc(100vw - 24px));max-height:94dvh;background:var(--panel);color:var(--text);overscroll-behavior:contain}
+#public-profile-content.wacky-progression{padding:clamp(10px,2vw,24px);text-align:left}
+#public-profile .public-profile-footer{position:sticky;bottom:0;background:var(--panel);padding:9px 18px;z-index:2}
+#public-profile-content .career-name{flex-wrap:wrap}
+#public-profile-content .career-name h2{font-size:clamp(24px,4vw,48px);line-height:1.1}
+#public-profile-content .career-rank{display:block;padding:0 0 6px}
+#public-profile-content .public-bio{margin:8px 0 0;padding:0;border:0;white-space:pre-wrap}
+#public-profile-content :is(.public-pronouns,.public-profile-status){color:#eeefff}
+.visitor-tools{display:grid;justify-items:center;gap:12px}
+.visitor-tools .public-profile-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#public-profile-content .public-profile-details{margin:24px 0 0}
+#public-profile-content .collection{padding:10px 0}
+#public-profile-content .career-photo:after{display:none}
+@media(max-width:900px){.visitor-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center}}
+@media(max-width:560px){#public-profile .career-name{justify-content:center}.career-tools .wp-action{padding:8px 6px}.home-quests{font-size:12px}}
+
+#public-profile .visitor-tools .public-profile-buttons{align-items:center;justify-content:center;gap:8px}
+#public-profile .visitor-tools .profile-icon-button{width:42px;min-width:42px;height:42px;padding:9px;margin:0;border-radius:50%;background:#101427dd;color:white}
+#public-profile .visitor-tools .public-profile-status{margin:0}
+#public-profile .career-main :is(.public-pronouns,.public-bio){color:#fff;text-shadow:0 1px 4px #000}
+#public-profile .visitor-tools .public-profile-buttons button{margin:0}
+@media(max-width:560px){.visitor-tools{flex-direction:column;gap:6px}.career-main:before{background-image:linear-gradient(#07081d7a,#07081dd9),url("skyline.svg")}}

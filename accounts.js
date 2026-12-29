@@ -157,15 +157,14 @@
  }
  async function openProfile(id){
   const generation=++profileGeneration;
-  $('#public-profile-content').textContent='Loading profile…';if(!profileDialog.open)profileDialog.showModal();
+  $('#public-profile-content').textContent='Loading career…';if(!profileDialog.open)profileDialog.showModal();
   try{
    const user=(await api('/profiles/'+encodeURIComponent(id))).user;
    if(generation!==profileGeneration)return;
-   $('#public-profile .public-profile-banner').style.background=user.bannerColor||'#24242c';
    const top=document.createElement('div');top.className='public-profile-top';top.append(avatar(user,'large'));
    if(me&&me.id!==user.id){const dm=document.createElement('button');dm.type='button';dm.className='profile-message-button';profileIcon(dm,'message','Message');dm.addEventListener('click',()=>{profileDialog.close();window.WackyMessages?.dm(user);});const actions=document.createElement('div');actions.className='public-profile-buttons';const challenge=document.createElement('button');challenge.type='button';challenge.className='profile-challenge-button';profileIcon(challenge,'challenge','Challenge');challenge.title='Challenge to a 6v6 random battle';challenge.setAttribute('aria-label','Challenge '+user.username);challenge.addEventListener('click',()=>void window.WackyBattles?.challenge(user));actions.append(dm,challenge);window.WackyFriends?.mount(actions,user);top.append(actions);}
    if(me?.owner&&!user.owner){const manage=document.createElement('button');manage.type='button';manage.className='profile-message-button';manage.textContent='Manage';manage.addEventListener('click',()=>{profileDialog.close();window.WackyAdmin?.open(user.username);});(top.querySelector('.public-profile-buttons')||top).append(manage);}
-   const name=document.createElement('h2');name.id='public-profile-name';name.textContent=user.username;window.WackyProgress.badge(name,user.id);
+   const name=document.createElement('h2');name.id='public-profile-name';name.textContent=user.username;window.WackyProgress.tint(name,window.WackyProgress.level(user.career.xp));
    const identity=document.createElement('div');identity.className='public-profile-identity';identity.append(name,badge(user));
    const roles=document.createElement('div');roles.className='profile-roles';for(const role of user.roles||[]){const pill=document.createElement('span');pill.className='profile-role';pill.textContent=role.name;if(/^#[0-9a-f]{6}$/i.test(role.color))pill.style.setProperty('--role-color',role.color);roles.append(pill);}
    const pronouns=document.createElement('p');pronouns.className='public-pronouns';pronouns.textContent=user.pronouns||'';pronouns.hidden=!user.pronouns;
@@ -174,7 +173,7 @@
    const details=document.createElement('dl');details.className='public-profile-details';
    for(const [label,value] of [['Total playtime',duration(user.playSeconds)],['Joined',Number.isFinite(user.created)?new Date(user.created).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'—']]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;details.append(dt,dd);}
    const favorite=document.createElement('div');favorite.className='public-favorite-game';const favoriteGame=(window.WACKY_GAMES||[]).find(g=>g.id===user.favoriteGame);if(favoriteGame){const label=document.createElement('small'),title=document.createElement('strong');label.textContent='Favorite game';title.textContent=favoriteGame.title;favorite.append(label,title);}else favorite.hidden=true;
-   $('#public-profile-content').replaceChildren(top,identity,pronouns,status,roles,bio,favorite,window.publicAwards(user.pins),details);
+   window.showPlayerCareer($('#public-profile-content'),user,{top,identity,pronouns,status,roles,bio,favorite,details});profileDialog.scrollTop=0;
   }catch(error){if(generation===profileGeneration)$('#public-profile-content').textContent=error.message;}
  }
  function personRow(user,podium=false,position=user.rank){
