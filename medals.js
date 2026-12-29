@@ -12,6 +12,11 @@
   const eye=path('M24 50Q50 20 76 50Q50 80 24 50Z',white,3)+dot(50,50,11,ice,2)+dot(50,50,6,ink)+dot(47,47,2);
   const clock=dot(50,50,20,white,3)+path('M50 36V50L60 56','none',5);
   const icons={
+    snowrider3d:path('M22 63 43 28 52 44 60 34 78 63Z',ice,3)+path('M33 45 43 28 53 45 45 41 40 46Z',white)+path('M29 66H65L73 58','none',5,red),
+    crossyroad:path('M31 67V41H39V31H58V44H68V53H58V67Z',white,3)+path('M40 30V24H53V30Z',red)+dot(51,39,3,ink)+path('M58 45H69V51H58Z',gold),
+    chromedino:path('M25 42 36 53H44V31H69V44H54V50H61V54H53L47 64V72H42V65H36V72H31V61L25 56Z','#60e58f',3)+dot(51,37,2,ink),
+    colorswitch:dot(50,50,20,'none',7,red)+path('M30 50A20 20 0 0 1 50 30','none',7,ice)+path('M50 70A20 20 0 0 1 30 50','none',7,gold)+dot(50,50,6,'#c38bff'),
+    bigtowertinysquare:path('M35 69V30H43V37H48V30H54V37H60V30H67V69Z',ice,3)+path('M43 69V55H56V69Z',ink)+path('M25 58H36V69H25Z',red,2),
     slope:path('M23 58 70 42 80 54 33 71Z','#50ff89',3)+path('M28 60 72 46M35 66 77 51M43 52 55 64M58 47 69 59','none',2)+dot(45,40,14,'#20dd79',3)+path('M32 40Q45 44 56 32M40 28Q53 38 49 52','none',2)+dot(40,35,3),
     cleggycar:path('M35 44C35 33 43 23 48 23S61 34 61 44A13 12 0 1 1 35 44Z',white,3)+path('M23 44 31 45 35 50H58L65 42 76 48V61H25Z',red,3)+mirror(dot(36,61,8,ink)+dot(36,61,4))+path('M64 50H73V54H64Z',gold),
     reincarnage:path('M36 57C12 21 88 21 64 57L60 59V67H40V59Z',white,3)+mirror(path('M35 44 47 48Q39 61 35 44Z',red,2)+path('M46 62V66','none',2))+path('M50 53 46 58H54Z',ink),
@@ -77,7 +82,7 @@
     return badge(ranks[i],i,colors[i],false,true);
   };
   window.careerMedal=(item={},locked=false)=>{
-    const tier=[100,200,350,750,1500,3000].filter(x=>item.xp>=x).length;
+    const tier=[50,100,175,300,500,750].filter(x=>item.xp>=x).length;
     const key=item.game||item.id;
     return badge(Object.hasOwn(icons,key)?icons[key]:bolt,tier,['#f29761','#96d6ff','#ffca41','#42f4be','#ba93ff','#ff5d98','#ffec73'][tier],locked);
   };

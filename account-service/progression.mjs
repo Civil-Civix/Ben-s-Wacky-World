@@ -1,26 +1,32 @@
-
+const standard=[25,50,100,200],extended=[...standard,350];
+// Preserve the original event and pin identifiers even when the displayed target changes.
 const games={
- slope:{name:'Slope',daily:25,weekly:70,tiers:[10,25,50,70,100,150,200],rewards:[50,100,200,350,750,1500,3000]},
- cleggycar:{name:'Eggy Car',daily:300,weekly:600,tiers:[50,100,250,500],rewards:[50,100,200,400]},
- reincarnage:{name:'Reincarnage',daily:500,weekly:1000,tiers:[50,100,500,1000],rewards:[50,100,200,400]},
- bigtowertinysquare2:{name:'Big Tower Tiny Square 2',daily:600000,weekly:360000,lower:true,tiers:[1200000,900000,600000,300000],rewards:[50,100,200,400]},
- subwaysurfers:{name:'Subway Surfers',daily:5000,weekly:15000,tiers:[500,1000,5000,10000],rewards:[50,100,200,400]},
- stack:{name:'Stack',daily:50,weekly:100,tiers:[5,10,25,50],rewards:[50,100,200,400]},
- flappybird:{name:'Flappy Bird',daily:20,weekly:40,tiers:[3,5,15,30],rewards:[50,100,200,400]},
- krillion:{name:'Krillion',daily:420,weekly:595,tiers:[100,300,500,700],rewards:[50,100,250,500]},
- polytrack:{name:'Poly Track',daily:1,weekly:3,tiers:[1,3,7,12,17],rewards:[50,100,200,400,750]},
- showdown:{name:'Pokémon Showdown',daily:1,weekly:3,tiers:[1,3,10,25,50],rewards:[50,100,200,400,750]}
+ slope:{name:'Slope',daily:25,weekly:70,tiers:[10,25,50,70,100,150,200],rewards:[25,50,100,175,300,500,750]},
+ cleggycar:{name:'Eggy Car',daily:150,weekly:350,tiers:[50,100,250,500]},
+ reincarnage:{name:'Reincarnage',daily:200,weekly:600,tiers:[50,100,500,1000]},
+ bigtowertinysquare2:{name:'Big Tower Tiny Square 2',daily:2100000,weekly:1500000,lower:true,tiers:[2400000,1800000,1320000,960000],ids:[1200000,900000,600000,300000]},
+ subwaysurfers:{name:'Subway Surfers',daily:2000,weekly:7500,tiers:[500,1000,5000,10000]},
+ stack:{name:'Stack',daily:25,weekly:65,tiers:[10,25,50,80],ids:[5,10,25,50]},
+ flappybird:{name:'Flappy Bird',daily:7,weekly:15,tiers:[3,7,15,25],ids:[3,5,15,30]},
+ krillion:{name:'Krillion',daily:180,weekly:300,tiers:[120,200,300,420],ids:[100,300,500,700]},
+ polytrack:{name:'Poly Track',daily:1,weekly:3,tiers:[1,3,7,12,17],rewards:extended},
+ showdown:{name:'Pokémon Showdown',daily:1,weekly:3,tiers:[1,3,10,25,50],rewards:extended},
+ snowrider3d:{name:'Snow Rider 3D',daily:50,weekly:100,tiers:[25,50,100,150]},
+ crossyroad:{name:'Crossy Road',daily:50,weekly:120,tiers:[25,50,100,200]},
+ chromedino:{name:'Dino Game',daily:500,weekly:1200,tiers:[200,500,1000,2000]},
+ colorswitch:{name:'Color Switch',daily:5,weekly:12,tiers:[3,6,12,20]},
+ bigtowertinysquare:{name:'Big Tower Tiny Square',daily:2100000,weekly:1500000,lower:true,tiers:[2400000,1800000,1320000,960000]}
 };
 function challengeTitle(game,target){
  const name=games[game].name;
- if(game==='bigtowertinysquare2')return 'Finish '+name+' in '+target/60000+' minutes or less';
+ if(games[game].lower)return 'Finish '+name+' in '+target/60000+' minutes or less';
  if(game==='polytrack')return target===1?'Finish a Poly Track race':'Finish '+target+' different Poly Track tracks';
  if(game==='showdown')return 'Win '+target+' Pokémon Showdown '+(target===1?'battle':'battles');
  if(game==='cleggycar')return 'Drive '+target+' m in Eggy Car';
  if(game==='stack')return 'Stack '+target+' blocks';
  return 'Score '+target.toLocaleString('en-US')+' or more in '+name;
 }
-const keys=Object.keys(games),challengeKeys=keys.filter(k=>k!=="slope"),dayMs=86400000,zoneOffset=7*3600000;
+const keys=Object.keys(games),rotation=keys.filter(k=>!["slope","colorswitch","snowrider3d"].includes(k)),legacyRotation=rotation.slice(0,rotation.indexOf("crossyroad")),dayMs=86400000,zoneOffset=7*3600000;
 export function progressPeriods(now){
  const dayIndex=Math.floor((now-zoneOffset)/dayMs);
  const day=new Date(dayIndex*dayMs).toISOString().slice(0,10);
@@ -29,6 +35,8 @@ export function progressPeriods(now){
 }
 function challenges(now){
  const p=progressPeriods(now);
+ // Add new games at the next Arizona Monday boundary to keep active quests intact.
+ const challengeKeys=p.week<'2027-01-04'?legacyRotation:rotation;
  function make(count,seed,period,kind){
   return Array.from({length:count},(_,i)=>{
    const game=challengeKeys[((seed+i)%challengeKeys.length+challengeKeys.length)%challengeKeys.length],g=games[game];
@@ -44,7 +52,7 @@ function lifetime(values={},playMs=0){
   const g=games[game],value=values[game]||0;
   return g.tiers.map((target,i)=>{
    const completed=value>0&&(g.lower?value<=target:value>=target);
-   return {id:game+':'+target,title:challengeTitle(game,target),game,current:value,target,xp:g.rewards[i],completed,...(g.lower?{lower:true}:{})};
+   return {id:game+':'+(g.ids?.[i]??target),title:challengeTitle(game,target),game,current:value,target,xp:(g.rewards||standard)[i],completed,...(g.lower?{lower:true}:{})};
   });
  }).concat([{id:'playtime',title:'Every 10 minutes of play',game:null,current:Math.floor(playMs/60000)%10,target:10,xp:5,completed:false}]);
 }
@@ -63,7 +71,7 @@ export async function activityProgress(env,userId,now,game,seconds,featuredId){
  if(typeof game!=='string'||!Number.isSafeInteger(seconds)||seconds<=0)return;
  const db=env.DB,{day}=progressPeriods(now);
  const statements=[db.prepare('INSERT INTO xp_activity(user_id,day,game,seconds) VALUES(?,?,?,?) ON CONFLICT(user_id,day,game) DO UPDATE SET seconds=seconds+excluded.seconds').bind(userId,day,game,seconds)];
- if(game===featuredId)statements.push(event(db,userId,'featured:'+day,10,now));
+ if(game===featuredId)statements.push(event(db,userId,'featured:'+day,50,now));
  await db.batch(statements);
 }
 export async function syncProgress(env,userId,now){
@@ -100,7 +108,14 @@ export async function syncProgress(env,userId,now){
  });
  const daily=progress(config.daily,'daily'),weekly=progress(config.weekly,'weekly'),playMs=user.results[0]?.play_ms||0,life=lifetime(values,playMs);
  const saved=new Map(existing.results.map(r=>[r.event_key,r.xp]));
- const earned=[...life,...daily,...weekly].filter(c=>c.completed&&!saved.has('milestone:'+c.id));
+ const earned=[];
+ for(const c of [...life,...daily,...weekly]){
+  const key='milestone:'+c.id;
+  if(saved.has(key)){
+   c.completed=true;
+   c.xp=saved.get(key);
+  }else if(c.completed)earned.push(c);
+ }
  const writes=[];
  for(let i=0;i<earned.length;i+=20){
   const chunk=earned.slice(i,i+20);

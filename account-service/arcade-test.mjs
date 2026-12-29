@@ -13,9 +13,9 @@ test('arcade rankings and personal bests',async()=>{
  })})}}};
  const save=(game,id,score)=>saveArcade({...ctx,me:{id},data:{game,score}});
  const board=(game,friendId,q='')=>arcadeBoard({...ctx,url:new URL('https://example.org/?mode='+game+'&q='+q),friendId});
- assert.equal(arcadeGames.size,7);
+ assert.equal(arcadeGames.size,12);
  for(const game of arcadeGames){
-  const timed=game==='bigtowertinysquare2',best=timed?10000:90000;
+  const timed=game.startsWith('bigtowertinysquare'),best=timed?10000:90000;
   await save(game,'a',50000);
   assert.equal((await save(game,'a',best)).improved,true);
   assert.equal((await save(game,'a',50000)).improved,false);
@@ -27,5 +27,6 @@ test('arcade rankings and personal bests',async()=>{
  for(const value of [0,-1,1.2,'2',null,Infinity])await assert.rejects(save('stack','a',value),/invalid/);
  await assert.rejects(save('bad','a',100),/invalid/);
  await assert.rejects(save('bigtowertinysquare2','a',123),/invalid/);
+ assert.equal((await save('bigtowertinysquare','b',42001)).improved,true);
  db.close();
 });

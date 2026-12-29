@@ -42,10 +42,10 @@ test('retroactive personal bests, idempotent awards and recurring playtime',asyn
  const {db,env}=fixture();
  db.exec("INSERT INTO arcade_scores VALUES('slope','a',83); UPDATE users SET play_ms=1200000 WHERE id='a'");
  const a=await syncProgress(env,'a',now),b=await syncProgress(env,'a',now);
- assert.equal(a.xp,710);assert.equal(b.xp,710);
+ assert.equal(a.xp,360);assert.equal(b.xp,360);
  assert.equal(a.lifetime.filter(x=>x.game==='slope'&&x.completed).length,4);
  db.exec("UPDATE users SET play_ms=1800000 WHERE id='a'");
- assert.equal((await syncProgress(env,'a',now)).xp,715);
+ assert.equal((await syncProgress(env,'a',now)).xp,365);
  assert.equal((await syncProgress(env,'b',now)).xp,0);
  db.close();
 });
@@ -75,30 +75,62 @@ test('Krillion and Poly Track triggers preserve daily results and featured bonus
  await activityProgress(env,'a',now,'slope',30,'slope');
  await activityProgress(env,'a',now,'slope',30,'slope');
  assert.equal(db.prepare("SELECT seconds FROM xp_activity WHERE user_id='a'").get().seconds,60);
- assert.equal(db.prepare("SELECT xp FROM xp_events WHERE event_key LIKE 'featured:%'").get().xp,10);
+ assert.equal(db.prepare("SELECT xp FROM xp_events WHERE event_key LIKE 'featured:%'").get().xp,50);
  const result=await syncProgress(env,'a',now);
  assert.equal(result.lifetime.find(c=>c.id==='krillion:500').completed,true);
  assert.equal(result.lifetime.find(c=>c.id==='polytrack:1').completed,true);
  db.close();
 });
 
-test('full quest rotations use the harder targets and preserve XP and multiplayer goals',()=>{
+test('full quest rotations use balanced targets and preserve XP and multiplayer goals',()=>{
  const targets={
-  cleggycar:[300,600],reincarnage:[500,1000],bigtowertinysquare2:[600000,360000],
-  subwaysurfers:[5000,15000],stack:[50,100],flappybird:[20,40],krillion:[420,595],
+  cleggycar:[150,350],reincarnage:[200,600],bigtowertinysquare2:[2100000,1500000],
+  subwaysurfers:[2000,7500],stack:[25,65],flappybird:[7,15],krillion:[180,300],
+  crossyroad:[50,120],chromedino:[500,1200],bigtowertinysquare:[2100000,1500000],
   polytrack:[1,3],showdown:[1,3]
  };
  for(const [index,period] of ['daily','weekly'].entries()){
   const seen=new Set();
-  for(let i=0;i<9;i++){
-   const list=progressPreview(now+i*86400000*(index?7:1))[period];
+  for(let i=0;i<14;i++){
+   const list=progressPreview(now+7*86400000+i*86400000*(index?7:1))[period];
    assert.deepEqual(list.map(c=>c.xp),index?[400,500,600,700,800,900,1000]:[100,200,300]);
    for(const c of list){
     assert.equal(c.target,targets[c.game]?.[index],c.game);
-    assert.equal(!!c.lower,c.game==='bigtowertinysquare2');
+    assert.equal(!!c.lower,c.game.startsWith('bigtowertinysquare'));
     seen.add(c.game);
    }
   }
   assert.deepEqual(seen,new Set(Object.keys(targets)));
  }
+});
+
+test('grandfather awards without reissuing XP when targets change',async()=>{
+ const {db,env}=fixture();
+ db.exec("INSERT INTO arcade_scores VALUES('stack','a',5); INSERT INTO xp_events(user_id,event_key,xp,created) VALUES('a','milestone:stack:5',50,1)");
+ const result=await syncProgress(env,'a',now);
+ const badge=result.lifetime.find(c=>c.id==='stack:5');
+ assert.equal(badge.target,10);
+ assert.equal(badge.completed,true);
+ assert.equal(badge.xp,50);
+ assert.equal(result.xp,50);
+ db.exec("UPDATE arcade_scores SET score=25 WHERE game='stack'");
+ assert.equal((await syncProgress(env,'a',now)).xp,100);
+ assert.equal((await syncProgress(env,'a',now)).xp,100);
+ db.close();
+});
+
+test('new rotation starts Monday in Arizona and both tower games retain fastest times',async()=>{
+ const {db,env}=fixture();
+ const start=Date.parse('2027-01-04T07:00:00Z');
+ assert.deepEqual(progressPreview(start-1).weekly.map(c=>c.game),['subwaysurfers','stack','flappybird','krillion','polytrack','showdown','cleggycar']);
+ for(const game of ['bigtowertinysquare','bigtowertinysquare2']){
+  await captureRun(env,'a',start,game,1500000);
+  await captureRun(env,'a',start,game,2100000);
+  assert.equal(db.prepare("SELECT score FROM xp_scores WHERE game=?").get(game).score,1500000);
+  db.prepare("INSERT INTO arcade_scores VALUES(?,'a',1500000)").run(game);
+  const tiers=(await syncProgress(env,'a',start)).lifetime.filter(c=>c.game===game);
+  assert.deepEqual(tiers.map(c=>c.target/60000),[40,30,22,16]);
+  assert.deepEqual(tiers.map(c=>c.completed),[true,true,false,false]);
+ }
+ db.close();
 });

@@ -13,7 +13,7 @@ export async function awardRecords(env, now, game = null, trackId = null, userId
  const sql = `
  WITH entries AS (
    SELECT 'arcade' AS kind, a.game AS board, a.user_id,
-     CASE WHEN a.game='bigtowertinysquare2' THEN -a.score ELSE a.score END AS value
+     CASE WHEN a.game IN ('bigtowertinysquare','bigtowertinysquare2') THEN -a.score ELSE a.score END AS value
    FROM arcade_scores a JOIN users u ON u.id=a.user_id
    WHERE u.banned=0 AND u.suspended_until<=? AND a.game IN (${games.map(()=>'?').join(',')})
    UNION ALL
@@ -46,10 +46,10 @@ export async function isNewRecord(env, now, game, userId, score, trackId = null)
   table='poly_records'; column='frames'; key=trackId; metric=-score;
  } else if (arcadeGames.has(game) && trackId===null) {
   table='arcade_scores'; column='score'; key=game;
-  metric=game==='bigtowertinysquare2' ? -score : score;
+  metric=(game==='bigtowertinysquare'||game==='bigtowertinysquare2') ? -score : score;
  } else return false;
  const field=table==='poly_records'?'track':'game';
- const expression=(table==='poly_records'||game==='bigtowertinysquare2')?'-s.'+column:'s.'+column;
+ const expression=(table==='poly_records'||(game==='bigtowertinysquare'||game==='bigtowertinysquare2'))?'-s.'+column:'s.'+column;
  const row=await env.DB.prepare(`SELECT MAX(${expression}) AS best,
    MAX(CASE WHEN s.user_id=? THEN ${expression} END) AS own
    FROM ${table} s JOIN users u ON u.id=s.user_id

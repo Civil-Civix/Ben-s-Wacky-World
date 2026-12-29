@@ -2,11 +2,11 @@
 (() => {
   const key = 'bens-wacky-world.appearance.v1';
   const defaults = {background:'obsidian',accent:'#20C392',effect:'presents',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FF4242',accentMode:'split'};
-  const effects = ['pixelated','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
+  const effects = ['pixelated','pixel-city','pixel-peaks','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
 
   // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
   const glyphs = {
-    '.nav-quests,.home-quests':'M4 0h4v1h2v1h1v10H1V2h1V1h2ZM3 3v7h6V3ZM4 6h1v1h1V6h1V5h1v2H7v1H6v1H5V8H4Z',
+    '.nav-quests,.home-quests':'M0 5H3V6H4V7H5V6H6V5H7V4H8V3H9V2H12V5H11V6H10V7H9V8H8V9H7V10H6V11H3V10H2V9H1V8H0Z',
     '.nav-home':'M5 1h2v1h1v1h1v1h1v1h1v2h-1v4H7V7H5v4H2V7H1V5h1V4h1V3h1V2h1Z',
     '.nav-game,.launch-tile[href="#all"]':'M2 3h8v1h1v3h1v3H9V9H8V8H4v1H3v1H0V7h1V4h1ZM3 4v1H2v1h1v1h1V6h1V5H4V4ZM8 4v1h1V4ZM9 6v1h1V6Z',
     '.nav-messages,.launch-tile[href="#messages"]':'M2 1h8v1h1v6h-1v1H5v1H4v1H2V8H1V2h1ZM3 4v1h6V4ZM3 6v1h4V6Z',
@@ -24,6 +24,13 @@
   }
   document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
     '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>');
+  for(const [id,label,path] of [
+    ['pixel-city','Pixel City','M0 11V5H3V11H4V2H5V0H6V2H8V11H9V4H12V11ZM5 4V5H7V4ZM5 7V8H7V7Z'],
+    ['pixel-peaks','Pixel Peaks','M0 11V9H1V7H2V5H3V3H4V1H6V3H7V5H8V7H9V5H10V7H11V9H12V11ZM3 6H4V5H6V6H7V8H6V7H4V8H3Z']
+  ]){
+    document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
+      '<button type="button" data-effect="'+id+'" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+path+'" fill-rule="evenodd"/></svg></span>'+label+'</button>');
+  }
   const backgrounds = ['midnight','obsidian','slate','mocha','moss','crimson','violet','snow'];
   const root = document.documentElement;
   const layer = document.querySelector('#snow');

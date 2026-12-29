@@ -25,11 +25,11 @@ function rarity(rows){
 const joins=' FROM users u LEFT JOIN xp_totals x ON x.user_id=u.id LEFT JOIN xp_cosmetics c ON c.user_id=u.id ';
 const xp='COALESCE(x.xp,0)';
 const read='SELECT u.id,'+xp+' AS xp,COALESCE(c.equipped,0) AS equipped'+joins;
-const gameNames={slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',stack:'Stack',subwaysurfers:'Subway Surfers',flappybird:'Flappy Bird',bigtowertinysquare2:'Big Tower Tiny Square 2'};
+const gameNames={bigtowertinysquare:'Big Tower Tiny Square',snowrider3d:'Snow Rider 3D',crossyroad:'Crossy Road',chromedino:'Dino Game',colorswitch:'Color Switch',slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',stack:'Stack',subwaysurfers:'Subway Surfers',flappybird:'Flappy Bird',bigtowertinysquare2:'Big Tower Tiny Square 2'};
 // Record awards are permanent. Only show a record as held while no active rival matches or beats it.
 const heldSQL=[
- ['arcade_scores','game','score','>=',"a.game!='bigtowertinysquare2'"],
- ['arcade_scores','game','score','<=',"a.game='bigtowertinysquare2'"],
+ ['arcade_scores','game','score','>=',"a.game NOT IN ('bigtowertinysquare','bigtowertinysquare2')"],
+ ['arcade_scores','game','score','<=',"a.game IN ('bigtowertinysquare','bigtowertinysquare2')"],
  ['poly_records','track','frames','<=','1']
 ].map(([table,board,value,comparison,filter])=>
  "SELECT "+(board==='track'?"'polytrack'":"a.game")+" AS game,a."+board+" AS board,a."+value+" AS value FROM "+table+" a "+
@@ -42,7 +42,7 @@ function heldRecord({game,board,value}){
   return track?{title:'Poly Track · '+track.name,game,display:(value/1000).toFixed(3)+'s'}:null;
  }
  if(!Object.hasOwn(gameNames,game))return null;
- const display=game==='bigtowertinysquare2'?Math.floor(value/60000)+':'+String(Math.floor(value/1000)%60).padStart(2,'0'):value.toLocaleString('en-US')+(game==='cleggycar'?' m':' points');
+ const display=(game==='bigtowertinysquare'||game==='bigtowertinysquare2')?Math.floor(value/60000)+':'+String(Math.floor(value/1000)%60).padStart(2,'0')+(game==='bigtowertinysquare'?'.'+String(value%1000).padStart(3,'0'):''):value.toLocaleString('en-US')+(game==='cleggycar'?' m':' points');
  return {title:gameNames[game],game,display};
 }
 export async function publicCareer(db,userId,now){

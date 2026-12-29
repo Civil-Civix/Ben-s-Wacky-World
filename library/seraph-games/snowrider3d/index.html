@@ -12,7 +12,43 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="stylesheet" href="themes.css" />
 		<script src="UnityProgress.js"></script>
-		<script src="UnityLoader.js"></script>
+		<script id="bww-score">
+(()=>{
+  if(parent===window)return;
+  function report(score){if(Number.isSafeInteger(score)&&score>0)parent.postMessage({type:'bww:arcade-score',game:'snowrider3d',score},'*');}
+  // Observe Unity's PlayerPrefs load and saves without touching the stored data.
+  const store=window.IDBObjectStore?.prototype;
+  if(!store)return;
+  let best=0,played=false;
+  for(const event of ['pointerdown','keydown'])addEventListener(event,()=>{played=true;},true);
+  function observe(file,writing){
+    try{
+      const bytes=new Uint8Array(file.contents);
+      if(String.fromCharCode(...bytes.slice(0,8))!=='UnityPrf')return;
+      for(let i=8;i+10<=bytes.length;i++){
+        if(bytes[i]!==4||String.fromCharCode(...bytes.slice(i+1,i+5))!=='Best')continue;
+        const view=new DataView(bytes.buffer,i+6);
+        const score=bytes[i+5]===254?view.getInt32(0,true):bytes[i+5]===255?Math.floor(view.getFloat32(0,true)):0;
+        if(writing&&played&&score>best)report(score);
+        if(Number.isSafeInteger(score))best=Math.max(score,best);
+        break;
+      }
+    }catch{}
+  }
+  for(const method of ['get','put']){
+    const original=store[method];
+    store[method]=function(...args){
+      const req=original.apply(this,args);
+      const key=args[method==='get'?0:1];
+      if(typeof key==='string'&&key.endsWith('/PlayerPrefs')){
+        req.addEventListener('success',()=>observe(method==='get'?req.result:args[0],method==='put'));
+      }
+      return req;
+    };
+  }
+})();
+</script>
+<script src="UnityLoader.js"></script>
 		<script>
 			var gameInstance = UnityLoader.instantiate("gameContainer", "SnowRider3D-gd-1.json", {
 				onProgress: UnityProgress,

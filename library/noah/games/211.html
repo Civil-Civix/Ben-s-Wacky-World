@@ -54,7 +54,19 @@
   <script src="scripts/game.min.js" nonce="2KHli9LrFFijH2jCb5SkMw"></script>
 
   <!-- Additional scripts -->
-  <script src="scripts/extra.min.js" nonce="2KHli9LrFFijH2jCb5SkMw"></script>
+  <script id="bww-score">
+(()=>{
+  if(parent===window)return;
+  function report(score){if(Number.isSafeInteger(score)&&score>0)parent.postMessage({type:'bww:arcade-score',game:'crossyroad',score},'*');}
+  const send=window.sendScoreToYouTube;
+  if(typeof send!=='function')return;
+  window.sendScoreToYouTube=function(score){
+    report(Math.floor(score));
+    return send.apply(this,arguments);
+  };
+})();
+</script>
+<script src="scripts/extra.min.js" nonce="2KHli9LrFFijH2jCb5SkMw"></script>
   <script src="scripts/bootstrap.min.js" nonce="2KHli9LrFFijH2jCb5SkMw"></script>
 </head>
 

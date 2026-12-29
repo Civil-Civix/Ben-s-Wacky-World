@@ -17,6 +17,19 @@
 <link rel="stylesheet" href="styles/neterror.css">
 <script src="scripts/neterror.slim.js"></script>
 <script src="scripts/offline.js"></script>
+<script id="bww-score">
+(()=>{
+  if(parent===window)return;
+  function report(score){if(Number.isSafeInteger(score)&&score>0)parent.postMessage({type:'bww:arcade-score',game:'chromedino',score},'*');}
+  const end=Runner.prototype.gameOver;
+  Runner.prototype.gameOver=function(){
+    const score=this.distanceMeter.getActualDistance(this.distanceRan);
+    const result=end.apply(this,arguments);
+    report(score);
+    return result;
+  };
+})();
+</script>
 <script src="scripts/offline-sprite-definitions.js"></script>
 
 

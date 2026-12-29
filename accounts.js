@@ -208,15 +208,15 @@
  document.querySelectorAll('[data-audience]').forEach(button=>button.addEventListener('click',()=>{boardAudience=button.dataset.audience;document.querySelectorAll('[data-audience]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));void loadBoard();}));
  window.addEventListener('wacky-account-change',()=>{if(boardAudience==='friends'&&!$('#leaderboard-panel').hidden)void loadBoard();});
  window.addEventListener('wacky-friends-change',()=>{if(boardAudience==='friends'&&!$('#leaderboard-panel').hidden)void loadBoard();});
- const towerId='bigtowertinysquare2';
- const arcade={slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',bigtowertinysquare2:'Big Tower Tiny Square 2',subwaysurfers:'Subway Surfers',stack:'Stack',flappybird:'Flappy Bird'};
+ const timedGame=id=>id==='bigtowertinysquare'||id==='bigtowertinysquare2';
+ const arcade={bigtowertinysquare:'Big Tower Tiny Square',snowrider3d:'Snow Rider 3D',crossyroad:'Crossy Road',chromedino:'Dino Game',colorswitch:'Color Switch',slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',bigtowertinysquare2:'Big Tower Tiny Square 2',subwaysurfers:'Subway Surfers',stack:'Stack',flappybird:'Flappy Bird'};
  function arcadeLabel(id,score){
-  if(id===towerId)return Math.floor(score/60000)+':'+String(score/1000%60).padStart(2,'0');
+  if(timedGame(id))return Math.floor(score/60000)+':'+String(Math.floor(score/1000)%60).padStart(2,'0')+(id==='bigtowertinysquare'?'.'+String(score%1000).padStart(3,'0'):'');
   return score.toLocaleString()+(id==='cleggycar'?' m':' points');
  }
  function arcadeInfo(id){
-  if(id==='slope')return 'Log in and beat the best saved in this browser to post a score. Scores are not server-verified.';
-  return (id===towerId?'Fastest completion (minutes:seconds).':'Highest score per player.')+' Saved from the game while logged in. Scores are not server-verified.';
+  if(['snowrider3d','colorswitch','slope'].includes(id))return 'Log in and beat the best saved in this browser to post a score. Scores are not server-verified.';
+  return (timedGame(id)?'Fastest completion (minutes:seconds).':'Highest score per player.')+' Saved from the game while logged in. Scores are not server-verified.';
  }
  for(const [id,title] of Object.entries(arcade)){
   const tab=document.createElement('button');
@@ -252,13 +252,54 @@
    !Number.isSafeInteger(data.score)||data.score<1||data.score>2147483647)return;
   const key=me.id+':'+game+':'+Math.floor((Date.now()-25200000)/86400000);
   const entry=pending.get(key)||{owner:me.id,id:game,best:0,saved:0,errors:0};
-  if(entry.best&&(game===towerId?data.score>=entry.best:data.score<=entry.best))return;
+  if(entry.best&&(timedGame(game)?data.score>=entry.best:data.score<=entry.best))return;
   entry.best=data.score;entry.errors=0;pending.set(key,entry);
-  if(game==='stack'||game==='cleggycar'||(game==='reincarnage'&&entry.saved>0)){
+  if(['chromedino','snowrider3d','crossyroad','colorswitch'].includes(game)||game==='stack'||game==='cleggycar'||(game==='reincarnage'&&entry.saved>0)){
    if(!entry.timer&&!entry.sending)entry.timer=setTimeout(()=>flushScore(entry),3000);
   }else flushScore(entry);
  });
  document.querySelectorAll('[data-ranking]').forEach(button=>button.addEventListener('click',()=>{boardMode=button.dataset.ranking;document.querySelectorAll('[data-ranking]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('#leaderboard-track-label').hidden=boardMode!=='polytrack';void loadBoard();}));
+ const boards=$('.leaderboard-tabs'),picker=document.createElement('div'),choose=document.createElement('button'),menu=document.createElement('div'),filter=document.createElement('input'),options=document.createElement('div'),empty=document.createElement('p');
+ picker.className='board-picker';choose.className='board-trigger';choose.type='button';
+ menu.id='board-options';menu.hidden=true;choose.setAttribute('aria-controls',menu.id);choose.setAttribute('aria-expanded','false');
+ filter.type='search';filter.placeholder='Find a game…';filter.setAttribute('aria-label','Find a leaderboard');filter.autocomplete='off';
+ empty.textContent='No matching games';empty.hidden=true;
+ const gameBoards=[...boards.querySelectorAll('[data-ranking]')].filter(b=>!['xp','playtime'].includes(b.dataset.ranking)).sort((a,b)=>a.textContent.localeCompare(b.textContent));
+ options.className='board-grid';options.append(...gameBoards);menu.append(filter,options,empty);picker.append(choose,menu);boards.prepend(picker);
+ const art=new Map();
+ fetch('game-images.json').then(r=>r.json()).then(map=>{
+  for(const b of gameBoards){
+   const src=map[b.dataset.ranking==='showdown'?'pokemonshowdown':b.dataset.ranking];
+   if(!src?.startsWith('images/'))continue;
+   const image=document.createElement('img');image.alt='';image.src=src;image.loading='lazy';image.onerror=()=>image.remove();b.prepend(image);art.set(b,src);
+  }
+  paintBoard();
+ }).catch(()=>{});
+ function paintBoard(){
+  const current=gameBoards.find(b=>b.dataset.ranking===boardMode);
+  choose.textContent=current?.textContent||'Game leaderboards';choose.setAttribute('aria-pressed',String(!!current));
+  if(art.has(current)){const icon=document.createElement('img');icon.alt='';icon.src=art.get(current);choose.prepend(icon);}
+ }
+ function closeBoards(){menu.hidden=true;choose.setAttribute('aria-expanded','false');}
+ function searchBoards(){
+  const q=filter.value.toLowerCase().trim();for(const b of gameBoards)b.hidden=!b.textContent.toLowerCase().includes(q);
+  empty.hidden=gameBoards.some(b=>!b.hidden);
+ }
+ filter.oninput=searchBoards;
+ choose.onclick=()=>{
+  if(!menu.hidden){closeBoards();return;}
+  filter.value='';searchBoards();menu.hidden=false;choose.setAttribute('aria-expanded','true');filter.focus();
+ };
+ picker.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeBoards();choose.focus();}
+  if(e.target===filter&&['ArrowDown','Enter'].includes(e.key)){
+   e.preventDefault();const b=gameBoards.find(b=>!b.hidden);if(e.key==='Enter')b?.click();else b?.focus();
+  }
+ });
+ document.addEventListener('click',e=>{if(!picker.contains(e.target))closeBoards();});
+ picker.addEventListener('focusout',e=>{if(e.relatedTarget&&!picker.contains(e.relatedTarget))closeBoards()});
+ boards.addEventListener('click',e=>{if(e.target.closest('[data-ranking]')){if(!menu.hidden)choose.focus();closeBoards();paintBoard();}});
+ paintBoard();
  const trackTrigger=$('#track-trigger'),trackOptions=$('#track-options'),trackSelect=$('#leaderboard-track');
  let tracksPromise=null,weekly=null;const seenWeeks=new Map();
  const weeklyKey=()=> 'wacky-weekly-track-seen:'+(me?.id||'guest');
@@ -320,7 +361,7 @@
  $('#leaderboard-refresh').addEventListener('click',()=>void loadBoard());
  window.showAccountPages=view=>{
   $('#leaderboard-panel').hidden=view!=='leaderboard';
-  if(view==='leaderboard'){if(weekly&&!weeklySeen()){boardMode='polytrack';trackSelect.value=weekly.track.id;renderTrackOptions();}document.querySelectorAll('[data-ranking]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ranking===boardMode)));$('#leaderboard-track-label').hidden=boardMode!=='polytrack';paintWeekly(true);void loadBoard();}
+  if(view==='leaderboard'){if(weekly&&!weeklySeen()){boardMode='polytrack';trackSelect.value=weekly.track.id;renderTrackOptions();}document.querySelectorAll('[data-ranking]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ranking===boardMode)));$('#leaderboard-track-label').hidden=boardMode!=='polytrack';paintBoard();paintWeekly(true);void loadBoard();}
  };
  const favoriteSelect=$('#profile-favorite-game'),favoriteTrigger=$('#favorite-trigger'),favoritePicker=$('#favorite-picker');
  function favoriteLabel(){favoriteTrigger.textContent=favoriteSelect.selectedOptions[0]?.textContent||'None selected';favoriteTrigger.disabled=favoriteSelect.disabled;}

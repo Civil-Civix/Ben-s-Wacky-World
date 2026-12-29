@@ -195,9 +195,9 @@ body .sidebar:has(.nav-quests){gap:clamp(6px,calc(10vh - 53px),26px);overflow-y:
 .home-quests:hover{border-color:var(--accent)}
 .home-quests b,.home-quests svg{color:var(--accent-text,var(--accent))}
 .home-quests svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.home-quests .pixel-glyph,:root[data-effect=pixelated] .home-quests svg:not(.pixel-glyph){display:none}
-:root[data-effect=pixelated] :is(.nav-quests,.home-quests) svg.pixel-glyph{display:block;fill:currentColor;stroke:none;shape-rendering:crispEdges}
-:root[data-effect=pixelated] :is(.home-quests,.qb-card,.qb-summary,.collection,.award-detail,.career-card){border-radius:3px;image-rendering:pixelated}
+.home-quests .pixel-glyph,:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) .home-quests svg:not(.pixel-glyph){display:none}
+:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) :is(.nav-quests,.home-quests) svg.pixel-glyph{display:block;fill:currentColor;stroke:none;shape-rendering:crispEdges}
+:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) :is(.home-quests,.qb-card,.qb-summary,.collection,.award-detail,.career-card){border-radius:3px;image-rendering:pixelated}
 #public-profile{width:min(1140px,calc(100vw - 24px));max-height:94dvh;background:var(--panel);color:var(--text);overscroll-behavior:contain}
 #public-profile-content.wacky-progression{padding:clamp(10px,2vw,24px);text-align:left}
 #public-profile .public-profile-footer{position:sticky;bottom:0;background:var(--panel);padding:9px 18px;z-index:2}
@@ -220,3 +220,20 @@ body .sidebar:has(.nav-quests){gap:clamp(6px,calc(10vh - 53px),26px);overflow-y:
 #public-profile .career-main :is(.public-pronouns,.public-bio){color:#fff;text-shadow:0 1px 4px #000}
 #public-profile .visitor-tools .public-profile-buttons button{margin:0}
 @media(max-width:560px){.visitor-tools{flex-direction:column;gap:6px}.career-main:before{background-image:linear-gradient(#07081d7a,#07081dd9),url("skyline.svg")}}
+
+#leaderboard-panel .leaderboard-tabs{display:flex;position:relative;align-items:stretch;gap:6px;padding:5px;margin:16px 0;border:1px solid var(--line);background:var(--panel);border-radius:16px;width:min(100%,690px);flex-wrap:nowrap;z-index:5}
+#leaderboard-panel .leaderboard-tabs>button{border:0;padding-inline:clamp(10px,2vw,26px)}
+.board-picker{flex:1;min-width:0}
+#leaderboard-panel .board-trigger,#board-options button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:8px 12px;min-height:46px;border-radius:11px;white-space:normal}
+.board-trigger:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 5px 0 auto;flex:none}
+.board-trigger[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
+.board-picker img{width:42px;height:30px;object-fit:cover;border-radius:6px;flex:none}
+#board-options{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:12px;box-shadow:0 16px 42px #0007;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+#board-options input{box-sizing:border-box;width:100%;padding:12px 14px;margin-bottom:9px;font:inherit;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:10px}
+.board-grid{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(42dvh,390px);overflow:auto;overscroll-behavior:contain}
+#board-options button{border-color:transparent;font-size:14px}
+#board-options button[hidden],#board-options[hidden]{display:none}
+#board-options button:hover,#board-options button[aria-pressed=true]{background:rgb(var(--accent-rgb)/.13);color:var(--accent-text,var(--accent));border-color:var(--accent)}
+@media(max-width:620px){#leaderboard-panel .leaderboard-tabs{flex-wrap:wrap}.board-picker{flex:1 1 100%}.board-grid{grid-template-columns:1fr}#leaderboard-panel .leaderboard-tabs>button{flex:1}}
+
+@media(max-width:540px){.leaderboard-heading{flex-wrap:wrap;gap:10px}.leaderboard-heading h1{font-size:clamp(22px,6.7vw,30px)}#leaderboard-refresh{padding:7px 10px}#leaderboard-panel .board-trigger{font-size:14px}.board-grid{max-height:34dvh}}

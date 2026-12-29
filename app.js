@@ -129,7 +129,7 @@ function render() {
     if (game===featured) {
       card.classList.add('weekly-game');
       const badge = document.createElement('small');
-      badge.textContent='Game of the Week';
+      badge.textContent='Game of the Week · +50 XP';badge.title='Play while signed in for 50 bonus XP once a day';
       card.append(badge);
     }
     const artwork = imageMap[game.id];

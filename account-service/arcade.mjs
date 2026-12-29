@@ -1,13 +1,13 @@
 import {awardRecords,isNewRecord} from './records.mjs';
 import {friendFilter} from './friends.mjs';
-const timed='bigtowertinysquare2';
-export const arcadeGames=new Set(['slope','cleggycar','reincarnage',timed,'subwaysurfers','stack','flappybird']);
+const timed=new Set(['bigtowertinysquare','bigtowertinysquare2']);
+export const arcadeGames=new Set(['slope','cleggycar','reincarnage',...timed,'snowrider3d','crossyroad','chromedino','colorswitch','subwaysurfers','stack','flappybird']);
 
 export async function saveArcade({env,me,now,data,fail,json,progressionEnabled=false}){
  const {game,score}=data||{};
  if(!arcadeGames.has(game)||!Number.isSafeInteger(score)||score<=0||score>2147483647||
-    (game===timed&&score%1000!==0))fail(400,'Invalid game or score.');
- const comparison=game===timed?'<':'>';
+    (game==='bigtowertinysquare2'&&score%1000!==0))fail(400,'Invalid game or score.');
+ const comparison=timed.has(game)?'<':'>';
  const newRecord=progressionEnabled && await isNewRecord(env,now,game,me.id,score);
  const result=await env.DB.prepare(
   'INSERT INTO arcade_scores(game,user_id,score,updated) VALUES(?,?,?,?) '+
@@ -20,7 +20,7 @@ export async function saveArcade({env,me,now,data,fail,json,progressionEnabled=f
 
 export async function arcadeBoard({url,env,now,json,publicUser,friendId}){
  const game=url.searchParams.get('mode');
- const order=game===timed?'ASC':'DESC';
+ const order=timed.has(game)?'ASC':'DESC';
  const q=(url.searchParams.get('q')||'').slice(0,20).toLowerCase().replace(/[^a-z0-9_]/g,''),offset=Math.min(100000,Math.max(0,parseInt(url.searchParams.get('offset'))||0));
  const cte='WITH ranked AS (SELECT u.*,k.score,RANK() OVER(ORDER BY k.score '+order+') AS rank FROM arcade_scores k JOIN users u ON u.id=k.user_id WHERE k.game=? AND u.banned=0 AND u.suspended_until<=?'+(friendId?' AND '+friendFilter('u'):'')+') ';
  const args=[game,now,...(friendId?[friendId,friendId,friendId]:[])];

@@ -208,7 +208,28 @@
     }, 100);
 
   </script>
-  <script async type="text/javascript" src="game.js"></script>
+  <script id="bww-score">
+(()=>{
+  if(parent===window)return;
+  function report(score){if(Number.isSafeInteger(score)&&score>0)parent.postMessage({type:'bww:arcade-score',game:'colorswitch',score},'*');}
+  // The classic mode stores its personal best separately from challenge scores.
+  const set=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+    let score;
+    try{
+      if(this===localStorage&&String(key).endsWith('save.txt')){
+        const before=JSON.parse(this.getItem(key)||'{}');
+        const next=Number(JSON.parse(value).highscore);
+        if(next>Number(before.highscore||0))score=next;
+      }
+    }catch{}
+    const result=set.apply(this,arguments);
+    if(score)report(score);
+    return result;
+  };
+})();
+</script>
+<script async type="text/javascript" src="game.js"></script>
 
 </body>
 
