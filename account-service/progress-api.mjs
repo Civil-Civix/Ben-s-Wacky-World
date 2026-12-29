@@ -5,6 +5,23 @@ import tracks from './poly-tracks.mjs';
 
 const threshold=n=>(n-1)*(210+5*(n-2));
 const active='u.banned=0 AND u.suspended_until<=?';
+const awards=new Map(progressPreview(0).lifetime.filter(a=>a.id!=='playtime').map(({id,title,game,target,xp})=>[id,{id,title,game,target,xp}]));
+const pinSQL="SELECT p.pins FROM achievement_pins p WHERE p.user_id=?";
+function pinned(row){
+ return JSON.parse(row?.pins||'[]').filter(id=>awards.has(id));
+}
+export async function publicPins(db,userId){
+ return pinned(await db.prepare(pinSQL).bind(userId).first()).map(id=>awards.get(id));
+}
+const keys=[...awards.keys()].map(id=>'milestone:'+id);
+// Each user can earn an event key once. Include eligible users with zero XP in the denominator.
+const raritySQL='WITH eligible AS (SELECT u.id FROM users u WHERE '+active+') '+
+ 'SELECT event_key,100.0*COUNT(*)/(SELECT COUNT(*) FROM eligible) AS percent FROM xp_events e '+
+ 'JOIN eligible u ON u.id=e.user_id WHERE event_key IN ('+keys.map(()=>'?').join(',')+') GROUP BY event_key';
+function rarity(rows){
+ const rates=new Map(rows.results.map(r=>[r.event_key,r.percent]));
+ return Object.fromEntries([...awards.keys()].map(id=>[id,rates.get('milestone:'+id)??0]));
+}
 const joins=' FROM users u LEFT JOIN xp_totals x ON x.user_id=u.id LEFT JOIN xp_cosmetics c ON c.user_id=u.id ';
 const xp='COALESCE(x.xp,0)';
 const read='SELECT u.id,'+xp+' AS xp,COALESCE(c.equipped,0) AS equipped'+joins;
@@ -59,18 +76,30 @@ export async function progressAPI({path,request,url,env,me,now,json,fail,body,pu
   await db.prepare('INSERT INTO xp_cosmetics(user_id,equipped) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET equipped=excluded.equipped').bind(me.id,equipped).run();
   return json({equipped});
  }
- if(!me)return json({...progressPreview(now),rank:null,equipped:0,records:[],heldRecords:[]});
+ if(path==='/progression/pins'){
+  if(!me)fail(401,'Sign in to pin achievements.');
+  const pins=(await body(request,512))?.pins;
+  if(!Array.isArray(pins)||pins.length>3||new Set(pins).size!==pins.length||pins.some(id=>!awards.has(id)))fail(400,'Choose up to three distinct achievements.');
+  if(pins.length){
+   const earned=await db.prepare('SELECT COUNT(*) AS n FROM xp_events WHERE user_id=? AND event_key IN ('+pins.map(()=>'?').join(',')+')').bind(me.id,...pins.map(id=>'milestone:'+id)).first();
+   if(earned.n!==pins.length)fail(403,'Earn each achievement before pinning it.');
+  }
+  await db.prepare('INSERT INTO achievement_pins(user_id,pins) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET pins=excluded.pins').bind(me.id,JSON.stringify(pins)).run();
+  return json({pins});
+ }
+ const rates=db.prepare(raritySQL).bind(now,...keys);
+ if(!me)return json({...progressPreview(now),rank:null,equipped:0,records:[],heldRecords:[],pins:[],rarity:rarity(await rates.all())});
  const progress=await syncProgress(env,me.id,now);
- const [rank,cosmetic,events,held]=await db.batch([
+ const [rank,cosmetic,events,held,saved,stats]=await db.batch([
   db.prepare('SELECT COUNT(*)+1 AS position'+joins+' WHERE '+active+' AND '+xp+'>?').bind(now,progress.xp),
   db.prepare('SELECT equipped FROM xp_cosmetics WHERE user_id=?').bind(me.id),
   db.prepare("SELECT event_key,xp FROM xp_events WHERE user_id=? AND event_key LIKE 'record:%' ORDER BY created DESC").bind(me.id),
-  db.prepare(heldSQL).bind(me.id,now,me.id,now,me.id,now)
+  db.prepare(heldSQL).bind(me.id,now,me.id,now,me.id,now),db.prepare(pinSQL).bind(me.id),rates
  ]);
  const records=events.results.map(e=>{
   const [,game,track]=e.event_key.split(':');
   const title=track?'Poly Track · '+(tracks.find(t=>t.id===track)?.name||'Track'):gameNames[game]||game;
   return {id:e.event_key,title:title+' world record',game,xp:e.xp,target:1,current:1,completed:true};
  });
- return json({...progress,rank:rank.results[0].position,equipped:cosmetic.results[0]?.equipped||0,records,heldRecords:held.results.map(heldRecord).filter(Boolean)});
+ return json({...progress,pins:pinned(saved.results[0]),rarity:rarity(stats),rank:rank.results[0].position,equipped:cosmetic.results[0]?.equipped||0,records,heldRecords:held.results.map(heldRecord).filter(Boolean)});
 }

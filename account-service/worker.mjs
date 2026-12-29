@@ -1,4 +1,4 @@
-import {progressAPI,featuredId} from './progress-api.mjs';
+import {progressAPI,featuredId,publicPins} from './progress-api.mjs';
 import {activityProgress,captureRun,syncProgress} from './progression.mjs';
 import {arcadeGames,arcadeBoard,saveArcade} from './arcade.mjs';
 import {inappropriate,maskPublicFields} from '../moderation.mjs';
@@ -126,7 +126,7 @@ export default {
    }
    if(path.startsWith('/profiles/')&&request.method==='GET'){
     const row=await env.DB.prepare('SELECT '+PUBLIC+' FROM users WHERE id=?').bind(path.slice(10)).first();
-    if(!row)fail(404,'Profile not found.');return json({user:publicUser(row)});
+    if(!row)fail(404,'Profile not found.');return json({user:{...publicUser(row),pins:await publicPins(env.DB,row.id)}});
    }
    if(path.startsWith('/avatars/')&&request.method==='GET'){
     const row=await env.DB.prepare('SELECT data FROM avatars WHERE user_id=?').bind(path.slice(9)).first();
@@ -164,7 +164,7 @@ export default {
    if(['/music/community','/music/community/audio'].includes(path)&&request.method==='GET')return await communityMusic({request,url,env,me:null,now,body,fail,json,cors});
    const me=await session(request,env,now);
    if(path!=='/logout')permitted(me,now);
-   if(path==='/progression/equip'&&request.method==='POST')return await progressAPI({...progressArgs,me});
+   if((path==='/progression/equip'||path==='/progression/pins')&&request.method==='POST')return await progressAPI({...progressArgs,me});
    if(path==='/arcade/score'&&request.method==='POST'){
     const data=await body(request,256);
     const result=await saveArcade({env,me,now,data,fail,json,progressionEnabled:true});

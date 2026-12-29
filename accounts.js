@@ -174,7 +174,7 @@
    const details=document.createElement('dl');details.className='public-profile-details';
    for(const [label,value] of [['Total playtime',duration(user.playSeconds)],['Joined',Number.isFinite(user.created)?new Date(user.created).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'—']]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;details.append(dt,dd);}
    const favorite=document.createElement('div');favorite.className='public-favorite-game';const favoriteGame=(window.WACKY_GAMES||[]).find(g=>g.id===user.favoriteGame);if(favoriteGame){const label=document.createElement('small'),title=document.createElement('strong');label.textContent='Favorite game';title.textContent=favoriteGame.title;favorite.append(label,title);}else favorite.hidden=true;
-   $('#public-profile-content').replaceChildren(top,identity,pronouns,status,roles,bio,favorite,details);
+   $('#public-profile-content').replaceChildren(top,identity,pronouns,status,roles,bio,favorite,window.publicAwards(user.pins),details);
   }catch(error){if(generation===profileGeneration)$('#public-profile-content').textContent=error.message;}
  }
  function personRow(user,podium=false,position=user.rank){
