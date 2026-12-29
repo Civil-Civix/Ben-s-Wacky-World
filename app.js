@@ -107,7 +107,9 @@ function render() {
   const matches = pool.filter(game => searchTitles.get(game.id).includes(query));
   const popularity=window.WackyPopularity;
   const popularSort=gameSort==='popular';
+  const featured = weeklyPick();
   matches.sort((a,b)=>
+    (view==='all' && !query ? Number(b===featured)-Number(a===featured) : 0) ||
     (view==='all' ? Number(Boolean(b.pinned))-Number(Boolean(a.pinned)) : 0) ||
     (popularSort && popularity.hasScores ? popularity.score(b.id)-popularity.score(a.id) : 0) ||
     (gameSort==='az'||popularSort ? a.title.localeCompare(b.title,undefined,{sensitivity:'base',numeric:true}) : 0));
@@ -122,7 +124,13 @@ function render() {
   for (const game of matches) {
     const card = document.createElement('button');
     card.type = 'button'; card.className = 'game-card'; card.dataset.game = game.id;
-    card.setAttribute('aria-label', 'Play ' + game.title);
+    card.setAttribute('aria-label', 'Play ' + game.title + (game===featured ? ' - Game of the Week' : ''));
+    if (game===featured) {
+      card.classList.add('weekly-game');
+      const badge = document.createElement('small');
+      badge.textContent='Game of the Week';
+      card.append(badge);
+    }
     const artwork = imageMap[game.id];
     if (typeof artwork === 'string' && artwork.startsWith('images/') && !artwork.includes('..')) {
       const img = document.createElement('img');
@@ -365,40 +373,32 @@ function featuredGameAt(now, catalog) {
   return pool[(start + Math.max(0, week)) % pool.length];
 }
 
-function installWeeklyGame() {
-  const shortcuts = document.querySelector('.launch-grid');
-  if (!shortcuts || !games.length) return;
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'weekly-game';
-  card.innerHTML = '<img alt="" hidden><span><small>Game of the Week</small><strong></strong></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-  const art = card.querySelector('img');
-  art.onerror = () => {art.hidden = true;};
-  let featured;
-  function refresh() {
-    const game = featuredGameAt(Date.now(), games);
-    if (!game || game === featured) return;
-    featured = game;
-    card.querySelector('strong').textContent = game.title;
-    card.setAttribute('aria-label','Play '+game.title+' - Game of the Week');
-    const path = imageMap[game.id];
-    art.hidden = !(typeof path === 'string' && path.startsWith('images/') && !path.includes('..'));
-    if (!art.hidden) art.src = path;
+
+function weeklyPick() {
+  const ranked = new Set();
+  for (const tab of document.querySelectorAll('.leaderboard-tabs [data-ranking]')) {
+    const mode = tab.dataset.ranking;
+    if (mode !== 'playtime') ranked.add(mode === 'showdown' ? 'pokemonshowdown' : mode);
   }
-  card.addEventListener('click', () => openGame(featured));
-  refresh();
-  shortcuts.after(card);
-  window.dispatchEvent(new Event('resize'));
-  document.addEventListener('visibilitychange',refresh);
-  setInterval(refresh,60000);
+  return featuredGameAt(Date.now(), games.filter(g => ranked.has(g.id)));
 }
+let lastWeeklyPick = weeklyPick();
+function refreshWeeklyPick() {
+  const next = weeklyPick();
+  if (next !== lastWeeklyPick) {
+    lastWeeklyPick = next;
+    render();
+  }
+}
+document.addEventListener('visibilitychange', refreshWeeklyPick);
+setInterval(refreshWeeklyPick, 60000);
 
 fetch('./game-images.json?v=20261116-phone-art').then(response => {
   if(!response.ok) throw new Error('Image map unavailable');
   return response.json();
 }).then(map => {
   if(map && typeof map === 'object' && !Array.isArray(map)) {imageMap = map; render();}
-}).catch(() => { /* Artwork is optional; blank cards remain usable. */ }).finally(installWeeklyGame);
+}).catch(() => { /* Artwork is optional; blank cards remain usable. */ });
 
 window.WackyBattleGame={open(){const game=games.find(g=>g.id==='pokemonshowdown');if(game)openGame(game);},close:closeGame};
 
