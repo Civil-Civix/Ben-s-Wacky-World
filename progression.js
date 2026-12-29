@@ -43,7 +43,7 @@
   wrap.append(svg);return wrap;
  }
  function sectionTitle(kicker,title,desc){
-  const box=el('div','wp-section-heading');box.append(el('p','wp-kicker',kicker),el('h2','',title));
+  const box=el('div','wp-section-heading');if(kicker)box.append(el('p','wp-kicker',kicker));box.append(el('h2','',title));
   if(desc)box.append(el('p','wp-muted',desc));return box;
  }
  function rankIndex(level){const ranks=P().ranks||[];let i=0;ranks.forEach((r,j)=>{if(level>=r.level)i=j;});return i;}
@@ -51,8 +51,17 @@
   if(!P())return;
   const previousScroll=panel.querySelector('.wp-levels')?.scrollLeft; panel.classList.add('wacky-progression');panel.replaceChildren();
   const header=el('header','wp-page-heading'),intro=el('div');
-  intro.append(el('p','wp-kicker','Player center'),el('h1','','Progression'),el('p','wp-muted','Your level and rewards are permanent.'));
-  header.append(intro);panel.append(header);
+  const user=window.WackyAccount?.user;
+  intro.append(el('h1','','Career'));
+  header.append(intro);
+  if(user){
+   const profile=el('div','career-identity'),name=el('strong','',user.username);
+   P().tint(name,P().level(state?.xp||0));
+   profile.append(window.WackyAccount.avatar(user),name);
+   const link=button('View profile','wp-action',()=>window.WackyAccount.openProfile(user.id));
+   header.append(profile,link,button('Edit profile','wp-action',()=>window.WackyAccount.open()));
+  }
+  panel.append(header);
   if(!state){
    const box=el('div','wp-message');box.setAttribute('role','status');box.append(el('p','','Progression is unavailable right now.'),button('Try again','wp-action',load));panel.append(box);return;
   }
@@ -75,7 +84,7 @@
   else if(Number.isInteger(state.rank)&&state.rank>0){actions.append(el('span','wp-guest','Global XP rank #'+fmt(state.rank)),button('XP leaderboard','wp-action',()=>P().board()));}
   else actions.append(button('XP leaderboard','wp-action',()=>P().board()));
   panel.append(actions);
-  const challenges=el('section','wp-section');challenges.append(sectionTitle('Objectives','Challenges','Daily goals reset at midnight Arizona time. Weekly goals reset on Mondays. Lifetime goals use your personal bests.'));
+  const challenges=el('section','wp-section');challenges.append(sectionTitle('','Challenges','Daily goals reset at midnight Arizona time. Weekly goals reset on Mondays. Lifetime goals use your personal bests.'));
   const tabs=el('div','wp-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Challenge period');
   for(const [key,label] of [['daily','Daily'],['weekly','Weekly'],['lifetime','Lifetime'],['records','Records']]){
    const b=button(label,'',()=>{tab=key;render();panel.querySelector('[data-wp-tab="'+key+'"]')?.focus();});b.dataset.wpTab=key;b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);
@@ -101,7 +110,7 @@
    list.append(card);
   }
   challenges.append(list);panel.append(challenges);
-  const track=el('section','wp-section');const heading=sectionTitle('Rewards','Level track','Explore all 100 levels. Cosmetic rewards unlock every five levels.');track.append(heading);
+  const track=el('section','wp-section');const heading=sectionTitle('','Level track','Explore all 100 levels. Cosmetic rewards unlock every five levels.');track.append(heading);
   const rewards=P().rewards||[],equipped=Number(state.equipped)||0;
   const control=el('div','wp-equipped');const active=rewards.find(x=>x.level===equipped);
   control.append(el('span','wp-muted','Equipped'),el('strong','',active?.name||'Default appearance'));
@@ -125,7 +134,7 @@
  }
  async function load(){
   const id=++request;panel.classList.add('wacky-progression');if(!state){panel.replaceChildren(el('p','wp-message','Loading progression…'));}
-  try{const result=await window.WackyAccount.api('/progression');if(id!==request)return;state=result;selected=0;render();}
+  try{const result=await window.WackyAccount.api('/progression');if(id!==request)return;state=result;if(window.WackyAccount.user)P().paint(result.xp);selected=0;render();}
   catch(error){if(id!==request)return;state=null;render();}
  }
  async function equip(level){

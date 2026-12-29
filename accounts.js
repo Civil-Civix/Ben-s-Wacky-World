@@ -27,7 +27,7 @@
  window.WackyAccount={api,avatar,profileIcon,openProfile,open:openAccount,get user(){return me;}};
  const accountDialog=$('#account-dialog');
  function openAccount(){renderAccount();note('');if(!accountDialog.open)accountDialog.showModal();$('.nav-settings').setAttribute('data-active','');if(!me)$('#auth-username').focus();}
- document.querySelectorAll('[data-open-account]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();openAccount();}));
+ document.querySelectorAll('[data-open-account]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();if(button.matches('.nav-settings')){location.hash='career';return;}openAccount();}));
  $('#account-dialog-close').addEventListener('click',()=>accountDialog.close());
  document.querySelectorAll('[data-close-account]').forEach(button=>button.addEventListener('click',()=>accountDialog.close()));
  accountDialog.addEventListener('close',()=>{$('#auth-password').value='';$('#auth-confirm').value='';$('.nav-settings').removeAttribute('data-active');});
@@ -46,11 +46,11 @@
   window.dispatchEvent(new Event('wacky-account-change'));
   document.querySelectorAll('[data-account-avatar]').forEach(el=>el.replaceChildren(avatar(me)));
   $('#account-auth').hidden=!!me;$('#account-profile').hidden=!me;accountDialog.dataset.signedIn=String(!!me);
-  $('#account-dialog-title').textContent=me?'Account':mode==='login'?'Welcome back':'Create your account';
+  $('#account-dialog-title').textContent=me?'Edit profile':mode==='login'?'Welcome back':'Create your account';
   if(me){
    paintStatus();
    $('#my-avatar').replaceChildren(avatar(me,'large'));
-   $('#my-name').textContent=me.username;$('#my-badge').replaceChildren(badge(me));
+   $('#my-name').textContent=me.username;window.WackyProgress.badge($('#my-name'),me.id);$('#my-badge').replaceChildren(badge(me));
    $('#my-playtime').textContent=duration(me.playSeconds);
    if(fill){$('#profile-username').value=me.username;$('#profile-bio').value=me.bio;$('#profile-pronouns').value=me.pronouns||'';$('#profile-favorite-game').value=me.favoriteGame||'';$('#favorite-trigger').textContent=$('#profile-favorite-game').selectedOptions[0]?.textContent||'None selected';$('#profile-presence').value=me.presence||'online';$('#profile-banner').value=me.bannerColor||'#24242c';$('#profile-banner-preview').style.backgroundColor=me.bannerColor||'#24242c';}
    previewProfile();

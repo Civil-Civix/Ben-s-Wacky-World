@@ -45,7 +45,7 @@
   try{let pending=photoCache.get(key);if(!pending){pending=account.api((account.user?'/chat/photos/':'/chat/public/photos/')+message.id);photoCache.set(key,pending);}const result=await pending;if(account.user?.id===id&&result.expires>Date.now()&&img.isConnected)img.src=result.photo;}
   catch{photoCache.delete(key);img.alt='Photo unavailable';}
  }
- function personButton(user){const b=document.createElement('button'),name=document.createElement('span');b.type='button';b.dataset.dmPerson=user.id;name.textContent=user.username;b.append(account.avatar(user),name);b.setAttribute('aria-pressed',String(to===user.id));b.addEventListener('click',()=>{picker.close();choose(user);});return b;}
+ function personButton(user){const b=document.createElement('button'),name=document.createElement('span');b.type='button';b.dataset.dmPerson=user.id;name.textContent=user.username;window.WackyProgress.badge(name,user.id);b.append(account.avatar(user),name);b.setAttribute('aria-pressed',String(to===user.id));b.addEventListener('click',()=>{picker.close();choose(user);});return b;}
  async function searchPeople(){
   const q=$('#messages-search').value.trim(),token=++searchGeneration,id=account.user?.id,list=$('#dm-picker-results');
   if(q.length<2){list.textContent='Type at least two letters';return;}list.textContent='Searching…';

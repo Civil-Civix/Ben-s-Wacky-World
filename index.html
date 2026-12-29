@@ -20,24 +20,24 @@
   <link rel="stylesheet" href="styles.css?v=weekly-game2">
   <script defer src="games.js?v=20261205-games"></script>
   <script defer src="home-quotes.js?v=20260918-random"></script>
-  <script defer src="home.js?v=20261116-phone-public"></script>
+  <script defer src="home.js?v=career1"></script>
   <script defer src="popularity.js?v=20261022-dual-host"></script>
   <script defer src="weekly-track.js?v=20261102-summer4"></script>
   <link rel="stylesheet" href="progression.css?v=xp1">
-  <link rel="stylesheet" href="levels.css?v=xp1">
-  <script defer src="levels.js?v=xp1"></script>
-  <script defer src="accounts.js?v=xp1"></script>
-  <script defer src="progression.js?v=xp1"></script>
-  <script defer src="friends.js?v=20261017-profile-icons"></script>
+  <link rel="stylesheet" href="levels.css?v=career1">
+  <script defer src="levels.js?v=career1"></script>
+  <script defer src="accounts.js?v=career1"></script>
+  <script defer src="progression.js?v=career1"></script>
+  <script defer src="friends.js?v=career1"></script>
   <script defer src="phone.js?v=20261117-lobby-modes"></script>
   <script defer src="admin.js?v=20261103-password-reset"></script>
-  <script defer src="messages.js?v=xp1"></script>
+  <script defer src="messages.js?v=career1"></script>
   <script defer src="ai-files.js?v=20260929-upload"></script>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="ai.js?v=20261102-math-crimson"></script>
   <script defer src="game-downloads.js?v=20261115-phone"></script>
-  <script defer src="app.js?v=xp1"></script>
+  <script defer src="app.js?v=career1"></script>
   <script defer src="battles.js?v=20260930-polish"></script>
   <script defer src="sort-menu.js?v=20260919-menu"></script>
   <script defer src="background-effects.js?v=pixel-sun1"></script>
@@ -67,19 +67,19 @@
   <canvas id="theme-canvas" aria-hidden="true"></canvas>
   <div id="snow" aria-hidden="true"></div>
   <aside class="sidebar" aria-label="Main navigation">
-  <button class="nav-settings" data-open-account type="button" aria-label="Account" title="Account"><span data-account-avatar aria-hidden="true"></span></button>
+  <button class="nav-settings" data-open-account type="button" aria-label="Career" title="Career"><span data-account-avatar aria-hidden="true"></span></button>
   <a class="nav-home" href="#home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-7h6v7"/></svg></a>
     <button class="nav-game" aria-label="Games" aria-current="page" title="Games"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9c2.2 0 3.2 1.5 3.8 3.8l1.2 5.1c.6 2.6-1.8 4.1-3.5 2.4l-2.2-2.2H8.2L6 18.3c-1.7 1.7-4.1.2-3.5-2.4l1.2-5.1C4.3 8.5 5.3 7 7.5 7Z"/><path d="M7.5 9.8v4.4M5.3 12h4.4"/><circle cx="16" cy="11" r=".7"/><circle cx="18" cy="13" r=".7"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="halloween-wings"><path d="M13 14C9 10 5 8 2 7l2 15c3-3 5-3 7 0l3-3M19 14c4-4 8-6 11-7l-2 15c-3-3-5-3-7 0l-3-3"/></g><path d="m13 14-1-6 4 3 4-3-1 6v6l-3 5-3-5Z"/></svg>
     </button>
   <a class="nav-messages" href="#messages" aria-label="Chat" title="Chat"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="halloween-web"><path d="M16 2v28M2 16h28M6 6l20 20M6 26 26 6M16 5l8 3 3 8-3 8-8 3-8-3-3-8 3-8ZM16 10l4 2 2 4-2 4-4 2-4-2-2-4 2-4Z"/></g><g class="halloween-spider"><path d="m19 19-4-3m4 5-5 1m6 1-3 4m8-8 4-3m-4 5 5 1m-6 1 3 4"/><ellipse cx="22" cy="21" rx="3" ry="4" fill="currentColor"/><circle cx="22" cy="16" r="2" fill="currentColor"/></g></svg><span id="dm-unread-badge" hidden aria-hidden="true"></span></a>
   <a class="nav-ai" href="#ai" aria-label="AI" title="AI"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5c1.2 5.3 2.7 6.8 7 8-4.3 1.2-5.8 2.7-7 8-1.2-5.3-2.7-6.8-7-8 4.3-1.2 5.8-2.7 7-8ZM18 2c.6 2.7 1.4 3.5 4 4.5-2.6 1-3.4 1.8-4 4.5-.6-2.7-1.4-3.5-4-4.5 2.6-1 3.4-1.8 4-4.5Z"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h18v17H7ZM12 9 9 4m11 5 3-5M3 14v7m26-7v7M12 23h8m-6 0v-3m4 3v-3"/><g class="halloween-eyes"><path d="m10 13 5 2-5 2Zm12 0-5 2 5 2Z" fill="currentColor"/></g></svg></a>
   <button class="nav-stream" type="button" data-stream aria-label="Stream Hub" title="Stream Hub"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14l-2 12H7L5 10ZM9 11l1 10m5-10-1 10M5 10C1 8 3 4 6 5 5 1 10 0 12 4c2-4 7-3 6 1 3-1 5 3 1 5"/><path d="M8 7h.01M15 6h.01"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5c1.5-3 4.5-3 6 0l10 20c1 2-1 4-3 4H6c-2 0-4-2-3-4Z"/><path d="M10 11h12M6 21h20"/></svg></button>
-  <a class="nav-progress" href="#progression" aria-label="Progression" title="Progression"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l9-4 9 4v7l-9 9-9-9zM7 12l5-5 5 5M9 16l3-3 3 3"/></svg></a>
   <a class="nav-leaderboard" href="#leaderboard" aria-label="Leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 13v6M8 21h8M9 19h6"/></svg><span id="leaderboard-unread-badge" hidden aria-hidden="true">1</span></a>
   <a class="nav-instagram" href="https://www.instagram.com/wackegames/" target="_blank" rel="noopener noreferrer" aria-label="Show Instagram QR code" aria-haspopup="dialog" title="Instagram · @wackegames"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" style="fill:currentColor;stroke:none"/></svg></a>
     <a class="nav-basic" href="#settings" aria-label="Settings" title="Settings"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.6 2.4-2 .9-2.2-.7-2 3.4L4 10.7v2.6l-1.8 1.7 2 3.4 2.2-.7 2 .9L9 21h6l.6-2.4 2-.9 2.2.7 2-3.4-1.8-1.7v-2.6L21.8 9l-2-3.4-2.2.7-2-.9L15 3Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9c-8-5-13 1-12 8 1 9 6 12 13 11 7 1 12-2 13-11 1-7-4-13-12-8M16 9c-2-4 0-6 4-7"/><path d="m8 13 5 4H7Zm16 0-5 4h6ZM8 21l4 3 4-2 4 2 4-3"/></svg></a>
   </aside>
-  <section id="progression-panel" hidden aria-label="Progression"></section>
+  <a id="career-hud" href="#career" hidden><b></b><strong></strong><small></small></a>
+  <section id="progression-panel" hidden aria-label="Career"></section>
   <section id="ai-panel" hidden aria-labelledby="ai-title">
     <header class="ai-heading"><div><p class="eyebrow">Your everyday AI</p><h1 id="ai-title">AI</h1></div><span id="ai-allowance" role="status"></span></header>
     <p id="ai-login"><a href="#account" data-open-account>Log in or create a profile</a> to use AI.</p>
@@ -111,7 +111,7 @@
       <a class="launch-tile" href="#leaderboard" aria-label="Open leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 13v6M8 21h8M9 19h6"/></svg><span>Leaderboard</span></a>
       <a class="launch-tile" href="https://sites.google.com/stu.tempeunion.org/bens-wack-world/home" target="_blank" rel="noopener noreferrer" aria-label="Ben's Wacky Site (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="20" text-anchor="middle" style="font-family:Inter,Arial,sans-serif;font-size:24px;font-weight:800;fill:currentColor;stroke:none">W</text></svg><span>Ben's Wacky Site</span></a>
       <a class="launch-tile" href="#settings" aria-label="Open Settings"><svg class="standard-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.6 2.4-2 .9-2.2-.7-2 3.4L4 10.7v2.6l-1.8 1.7 2 3.4 2.2-.7 2 .9L9 21h6l.6-2.4 2-.9 2.2.7 2-3.4-1.8-1.7v-2.6L21.8 9l-2-3.4-2.2.7-2-.9L15 3Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="halloween-nav-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9c-8-5-13 1-12 8 1 9 6 12 13 11 7 1 12-2 13-11 1-7-4-13-12-8M16 9c-2-4 0-6 4-7"/><path d="m8 13 5 4H7Zm16 0-5 4h6ZM8 21l4 3 4-2 4 2 4-3"/></svg><span>Settings</span></a>
-      <a class="launch-tile" href="#account" data-open-account aria-label="Open Account"><span data-account-avatar aria-hidden="true"></span><span>Account</span></a>
+      <a class="launch-tile" href="#career" aria-label="Open Career"><span data-account-avatar aria-hidden="true"></span><span>Career</span></a>
     </div>
 <details class="home-updates">
       <summary><span class="updates-summary-text"><strong>What’s new</strong><span>Guest chat &amp; reply notifications</span></span><span class="updates-expand" aria-hidden="true">+</span></summary>
