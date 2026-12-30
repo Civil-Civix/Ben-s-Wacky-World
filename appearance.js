@@ -110,12 +110,17 @@
     root.dataset.accentMode=appearance.accentMode;
     const custom=appearance.background==='custom';
     const hex=appearance.customBackground;
-    const [r,g,b]=hex.slice(1).match(/../g).map(pair=>Math.pow((parseInt(pair,16)/255+.055)/1.055,2.4));
-    const bright=custom&&.2126*r+.7152*g+.0722*b>.22;
+    const [r,g,b]=hex.slice(1).match(/../g).map(pair=>{
+      const v=parseInt(pair,16)/255;
+      return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+    });
+    const luminance=.2126*r+.7152*g+.0722*b;
+    const bright=custom&&luminance>.18;
+    // Keep light-mode controls while giving Custom its own interface palette.
     root.dataset.background=bright?'snow':appearance.background;
     root.style.setProperty('--custom-bg',hex);
-    if(custom)root.style.setProperty('--page',hex);
-    else root.style.removeProperty('--page');
+    if(custom)root.dataset.customTheme=bright?'light':luminance<.06?'dark':'mid';
+    else delete root.dataset.customTheme;
     customBackground.value=hex;
     document.querySelector('#background-hex').textContent=hex;
     root.dataset.effect = appearance.effect;

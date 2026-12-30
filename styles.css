@@ -813,3 +813,29 @@ AGQAAABkAAAAZAAA/gwAAABkAAAAZAAAAGQAAABkAAAAZAAA/gwAAABkAAABLAAAAGQAAP4MAAAAZAAA
 #background-hex{display:block;font:12px monospace;color:var(--muted);margin-top:4px}
 .background-options{position:relative}
 #custom-background{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Build every shared surface from the same saved background swatch. */
+:root[data-custom-theme]{
+ --page:var(--custom-bg);
+ --surface:color-mix(in srgb,var(--page) 89%,white);
+ --panel:color-mix(in srgb,var(--page) 93%,white 7%);
+ --line:color-mix(in srgb,var(--page) 73%,white);
+ --text:color-mix(in srgb,var(--page) 5%,white);
+ --muted:color-mix(in srgb,var(--page) 22%,white);
+}
+:root[data-custom-theme=mid]{
+ --surface:color-mix(in srgb,var(--page) 68%,black);
+ --panel:color-mix(in srgb,var(--page) 78%,black);
+ --text:#fff;
+ --muted:color-mix(in srgb,var(--page) 12%,white);
+}
+:root[data-custom-theme=light]{
+ --surface:color-mix(in srgb,var(--page) 55%,white);
+ --panel:color-mix(in srgb,var(--page) 68%,white);
+ --line:color-mix(in srgb,var(--page) 75%,black);
+ --text:color-mix(in srgb,var(--page) 12%,black);
+ --muted:color-mix(in srgb,var(--page) 32%,black);
+ --accent-text:color-mix(in srgb,var(--accent) 32%,var(--text));
+}
+:root[data-custom-theme=light] :is(.home-title,.home-quote,.settings-heading,.settings-heading .eyebrow,.appearance-column>h2,.settings-footer,.ai-heading,#messages-panel>header){color:var(--text)}
+:root[data-custom-theme] dialog::backdrop{background:color-mix(in srgb,var(--text) 15%,#0007)}
