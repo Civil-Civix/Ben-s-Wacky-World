@@ -195,9 +195,9 @@ body .sidebar:has(.nav-quests){gap:clamp(6px,calc(10vh - 53px),26px);overflow-y:
 .home-quests:hover{border-color:var(--accent)}
 .home-quests b,.home-quests svg{color:var(--accent-text,var(--accent))}
 .home-quests svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.home-quests .pixel-glyph,:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) .home-quests svg:not(.pixel-glyph){display:none}
-:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) :is(.nav-quests,.home-quests) svg.pixel-glyph{display:block;fill:currentColor;stroke:none;shape-rendering:crispEdges}
-:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) :is(.home-quests,.qb-card,.qb-summary,.collection,.award-detail,.career-card){border-radius:3px;image-rendering:pixelated}
+.home-quests .pixel-glyph,:root[data-effect="pixelated"] .home-quests svg:not(.pixel-glyph){display:none}
+:root[data-effect="pixelated"] :is(.nav-quests,.home-quests) svg.pixel-glyph{display:block;fill:currentColor;stroke:none;shape-rendering:crispEdges}
+:root[data-effect="pixelated"] :is(.home-quests,.qb-card,.qb-summary,.collection,.award-detail,.career-card){border-radius:3px;image-rendering:pixelated}
 #public-profile{width:min(1140px,calc(100vw - 24px));max-height:94dvh;background:var(--panel);color:var(--text);overscroll-behavior:contain}
 #public-profile-content.wacky-progression{padding:clamp(10px,2vw,24px);text-align:left}
 #public-profile .public-profile-footer{position:sticky;bottom:0;background:var(--panel);padding:9px 18px;z-index:2}
@@ -245,7 +245,7 @@ body .sidebar:has(.nav-quests){gap:clamp(6px,calc(10vh - 53px),26px);overflow-y:
 .home-quests>[data-home-period]:after{content:'';position:absolute;inset:auto 0 0;height:5px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--done,0%),var(--line) var(--done,0%))}
 #home-panel .home-quests:hover{border-color:var(--accent)}
 #home-panel .home-quests b{font-size:21px}
-:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) #home-panel .home-quests{border-radius:3px}
+:root[data-effect="pixelated"] #home-panel .home-quests{border-radius:3px}
 #leaderboard-panel .podium-person.place-1{background:linear-gradient(180deg,rgb(var(--accent-rgb)/.13),transparent),var(--surface)}
 #leaderboard-panel .podium-person.place-1:hover{border-color:var(--accent)}
 .career-name{gap:4px}

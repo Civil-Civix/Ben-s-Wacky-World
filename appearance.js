@@ -1,8 +1,8 @@
 'use strict';
 (() => {
   const key = 'bens-wacky-world.appearance.v1';
-  const defaults = {background:'obsidian',accent:'#20C392',effect:'presents',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FF4242',accentMode:'split'};
-  const effects = ['pixelated','pixel-city','pixel-peaks','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
+  const defaults = {background:'obsidian',customBackground:'#26304D',accent:'#20C392',effect:'presents',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FF4242',accentMode:'split'};
+  const effects = ['pixelated','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
 
   // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
   const glyphs = {
@@ -24,14 +24,8 @@
   }
   document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
     '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>');
-  for(const [id,label,path] of [
-    ['pixel-city','Pixel City','M0 11V5H3V11H4V2H5V0H6V2H8V11H9V4H12V11ZM5 4V5H7V4ZM5 7V8H7V7Z'],
-    ['pixel-peaks','Pixel Peaks','M0 11V9H1V7H2V5H3V3H4V1H6V3H7V5H8V7H9V5H10V7H11V9H12V11ZM3 6H4V5H6V6H7V8H6V7H4V8H3Z']
-  ]){
-    document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
-      '<button type="button" data-effect="'+id+'" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+path+'" fill-rule="evenodd"/></svg></span>'+label+'</button>');
-  }
-  const backgrounds = ['midnight','obsidian','slate','mocha','moss','crimson','violet','snow'];
+  const customBackground=document.querySelector('#custom-background');
+  const backgrounds = ['midnight','obsidian','slate','mocha','moss','crimson','violet','snow','mustard','custom'];
   const root = document.documentElement;
   const layer = document.querySelector('#snow');
   const warning = document.querySelector('#appearance-notice');
@@ -47,6 +41,7 @@
       }
       const saved = JSON.parse(localStorage.getItem(key) || '{}');
       return {
+        customBackground:/^#[0-9a-f]{6}$/i.test(saved?.customBackground)?saved.customBackground.toUpperCase():defaults.customBackground,
         background:backgrounds.includes(saved?.background) ? saved.background : defaults.background,
         accent:saved?.accent==='RAINBOW' ? 'RAINBOW' : /^#[0-9a-f]{6}$/i.test(saved?.accent) ? (saved.accent.toUpperCase()==='#FFAE00'?'#FFDD00':saved.accent.toUpperCase()) : defaults.accent,
         secondaryAccent:/^#[0-9a-f]{6}$/i.test(saved?.secondaryAccent)?saved.secondaryAccent.toUpperCase():defaults.secondaryAccent,
@@ -55,7 +50,7 @@
         amount:Number.isFinite(saved?.amount) ? Math.max(.25,Math.min(3,saved.amount)) : 1,
         musicSensitivity:Number.isFinite(saved?.musicSensitivity)?Math.max(.25,Math.min(5,saved.musicSensitivity)):1,
         musicPosition:Number.isFinite(saved?.musicPosition)?Math.max(0,Math.min(100,saved.musicPosition)):53,
-        effect:effects.includes(saved?.effect) ? saved.effect : defaults.effect,
+        effect:['pixel-city','pixel-peaks'].includes(saved?.effect)?'pixelated':effects.includes(saved?.effect) ? saved.effect : defaults.effect,
         snow:typeof saved?.snow === 'boolean' ? saved.snow : defaults.snow
       };
     } catch (_) {return {...defaults};}
@@ -87,7 +82,7 @@
     root.style.setProperty('--accent',accent);
     const rgb = accent.slice(1).match(/../g).map(x=>parseInt(x,16));
     root.style.setProperty('--accent-rgb',rgb.join(' '));
-    const effectColor=appearance.background==='snow' && appearance.effect!=='cherry-blossom' ? '#'+rgb.map(v=>Math.round(v*.5).toString(16).padStart(2,'0')).join('') : accent;
+    const effectColor=root.dataset.background==='snow' && appearance.effect!=='cherry-blossom' ? '#'+rgb.map(v=>Math.round(v*.5).toString(16).padStart(2,'0')).join('') : accent;
     root.style.setProperty('--effect-color',effectColor);
     root.style.setProperty('--accent-ink',rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>145?'#101014':'#ffffff');
     document.querySelector('meta[name="theme-color"]').content = accent;
@@ -113,7 +108,16 @@
     const signature=[appearance.accent,appearance.secondaryAccent,appearance.accentMode].join('|');
     if(signature!==colorSignature){colorTime=0;colorSignature=signature;}
     root.dataset.accentMode=appearance.accentMode;
-    root.dataset.background = appearance.background;
+    const custom=appearance.background==='custom';
+    const hex=appearance.customBackground;
+    const [r,g,b]=hex.slice(1).match(/../g).map(pair=>Math.pow((parseInt(pair,16)/255+.055)/1.055,2.4));
+    const bright=custom&&.2126*r+.7152*g+.0722*b>.22;
+    root.dataset.background=bright?'snow':appearance.background;
+    root.style.setProperty('--custom-bg',hex);
+    if(custom)root.style.setProperty('--page',hex);
+    else root.style.removeProperty('--page');
+    customBackground.value=hex;
+    document.querySelector('#background-hex').textContent=hex;
     root.dataset.effect = appearance.effect;
     document.querySelector('#music-reactivity-settings').hidden=appearance.effect!=='audio-bars';
     document.querySelector('#music-sensitivity').value=appearance.musicSensitivity;
@@ -137,14 +141,14 @@
     document.querySelector('#secondary-accent').value=appearance.secondaryAccent;
     document.querySelector('#secondary-accent-value').textContent=appearance.secondaryAccent;
     document.querySelectorAll('[data-secondary-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.secondaryAccent===appearance.secondaryAccent)));
-    const secondaryEffectColor=appearance.background==='snow'&&appearance.effect!=='cherry-blossom'?'#'+appearance.secondaryAccent.slice(1).match(/../g).map(v=>Math.round(parseInt(v,16)*.5).toString(16).padStart(2,'0')).join(''):appearance.secondaryAccent;
+    const secondaryEffectColor=root.dataset.background==='snow'&&appearance.effect!=='cherry-blossom'?'#'+appearance.secondaryAccent.slice(1).match(/../g).map(v=>Math.round(parseInt(v,16)*.5).toString(16).padStart(2,'0')).join(''):appearance.secondaryAccent;
     root.style.setProperty('--effect-secondary',secondaryEffectColor);
     document.querySelector('#accent-value').textContent = appearance.accent==='RAINBOW'?'Rainbow':appearance.accent;
     document.querySelector('#snow-enabled').checked = appearance.snow;
     layer.hidden = appearance.effect !== 'snow';
     layer.classList.toggle('still',!appearance.snow);
     document.querySelectorAll('button[data-effect]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.effect===appearance.effect)));
-    window.setBackgroundEffect({...appearance,accent,effectColor,secondaryEffectColor});
+    window.setBackgroundEffect({...appearance,background:root.dataset.background,accent,effectColor,secondaryEffectColor});
     syncColorAnimation();
     window.dispatchEvent(new Event('bww:appearance'));
     if(save) {
@@ -152,8 +156,13 @@
       catch (_) {warning.hidden=false;}
     }
   }
-  document.querySelectorAll('button[data-background]').forEach(button=>button.addEventListener('click',()=>{appearance.background=button.dataset.background;apply(true);}));
+  document.querySelectorAll('button[data-background]').forEach(button=>button.addEventListener('click',()=>{appearance.background=button.dataset.background;apply(true);if(appearance.background==='custom')customBackground.click();}));
   document.querySelectorAll('button[data-effect]').forEach(button=>button.addEventListener('click',()=>{appearance.effect=button.dataset.effect;apply(true);}));
+  customBackground.addEventListener('input',()=>{
+    appearance.background='custom';
+    appearance.customBackground=customBackground.value.toUpperCase();
+    apply(true);
+  });
   document.querySelectorAll('[data-accent]').forEach(button=>button.addEventListener('click',()=>{appearance.accent=button.dataset.accent.toUpperCase();if(appearance.accent==='RAINBOW')appearance.accentMode='single';apply(true);}));
   const modeSelect=document.querySelector('#accent-mode'),modeTrigger=document.querySelector('#accent-mode-trigger'),modeMenu=document.querySelector('#accent-mode-menu'),modeWrap=modeTrigger.parentElement;
   const modeOptions=[...modeMenu.querySelectorAll('[data-color-mode]')];
