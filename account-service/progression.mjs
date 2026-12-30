@@ -8,7 +8,7 @@ const games={
  subwaysurfers:{name:'Subway Surfers',daily:2000,weekly:7500,tiers:[500,1000,5000,10000]},
  stack:{name:'Stack',daily:25,weekly:65,tiers:[10,25,50,80,125],ids:[5,10,25,50,125],rewards:extended},
  flappybird:{name:'Flappy Bird',daily:7,weekly:15,tiers:[3,7,15,25],ids:[3,5,15,30]},
- krillion:{name:'Krillion',daily:300,weekly:300,tiers:[120,200,300,420],ids:[100,300,500,700]},
+ krillion:{name:'Krillion',daily:300,tiers:[120,200,300,420],ids:[100,300,500,700]},
  polytrack:{name:'Poly Track',daily:1,weekly:3,tiers:[1,3,7,12,17],rewards:extended},
  showdown:{name:'Pokémon Showdown',daily:1,weekly:3,tiers:[1,3,10,25,50],rewards:extended},
  snowrider3d:{name:'Snow Rider 3D',daily:50,weekly:100,tiers:[25,50,100,150]},
@@ -41,9 +41,10 @@ function challenges(now){
  function make(count,seed,period,kind){
   const start=((seed%challengeKeys.length)+challengeKeys.length)%challengeKeys.length;
   const ordered=challengeKeys.slice(start).concat(challengeKeys.slice(0,start));
+  // Fill only the vacated weekly slot so the other quests keep their XP amounts.
   const selected=kind==='daily'
    ? ordered.filter(game=>game!=='krillion').slice(0,count-1).concat('krillion')
-   : ordered.slice(0,count);
+   : ordered.slice(0,count).map(game=>game==='krillion'?ordered[count]:game);
   return selected.map((game,i)=>{
    const g=games[game];
    const target=g[kind], xp=kind==='daily'?[100,200,300][i]:[400,500,600,700,800,900][i];
