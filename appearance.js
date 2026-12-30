@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const key = 'bens-wacky-world.appearance.v1';
-  const defaults = {background:'obsidian',customBackground:'#26304D',accent:'#20C392',effect:'presents',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FF4242',accentMode:'split'};
+  const defaults = {background:'custom',customBackground:'#000503',accent:'#20C568',effect:'pixelated',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#389AFF',accentMode:'split'};
   const effects = ['pixelated','aurora','ripple','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
 
   // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
