@@ -8,7 +8,7 @@
 #career-hud b{font-size:12px;color:var(--text)}
 #career-hud strong{font-size:13px;text-shadow:0 0 10px color-mix(in srgb,var(--rank-color) 35%,transparent)}
 #career-hud small{border-left:1px solid var(--line);padding-left:10px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
-#career-hud:after{content:"";position:absolute;bottom:4px;left:10px;right:10px;height:3px;border-radius:3px;background:linear-gradient(to right,var(--rank-ink) var(--fill),var(--line) var(--fill));pointer-events:none}
+#career-hud:after{content:"";position:absolute;bottom:4px;left:10px;right:10px;height:3px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--fill),var(--line) var(--fill));pointer-events:none}
 #career-hud:hover{border-color:var(--rank-ink)}
 body:has(#career-hud:not([hidden])) :is(#catalog,#leaderboard-panel,#progression-panel.wacky-progression,#settings-panel,#home-panel){padding-top:max(68px,7vh)}
 body:has(#career-hud:not([hidden])) :is(#messages-panel,#ai-panel){padding-top:60px}
