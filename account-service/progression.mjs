@@ -2,16 +2,17 @@ const standard=[25,50,100,200],extended=[...standard,350];
 // Preserve the original event and pin identifiers even when the displayed target changes.
 const games={
  slope:{name:'Slope',daily:25,weekly:70,tiers:[10,25,50,70,100,150,200],rewards:[25,50,100,175,300,500,750]},
- cleggycar:{name:'Eggy Car',daily:150,weekly:350,tiers:[50,100,250,500]},
- reincarnage:{name:'Reincarnage',daily:200,weekly:600,tiers:[50,100,500,1000]},
+ cleggycar:{name:'Eggy Car',daily:150,weekly:350,tiers:[50,100,250,500,1000],rewards:extended},
+ reincarnage:{name:'Reincarnage',daily:30,weekly:50,tiers:[50,100,500,1000]},
  bigtowertinysquare2:{name:'Big Tower Tiny Square 2',daily:2100000,weekly:1500000,lower:true,tiers:[2400000,1800000,1320000,960000],ids:[1200000,900000,600000,300000]},
  subwaysurfers:{name:'Subway Surfers',daily:2000,weekly:7500,tiers:[500,1000,5000,10000]},
- stack:{name:'Stack',daily:25,weekly:65,tiers:[10,25,50,80],ids:[5,10,25,50]},
+ stack:{name:'Stack',daily:25,weekly:65,tiers:[10,25,50,80,125],ids:[5,10,25,50,125],rewards:extended},
  flappybird:{name:'Flappy Bird',daily:7,weekly:15,tiers:[3,7,15,25],ids:[3,5,15,30]},
  krillion:{name:'Krillion',daily:180,weekly:300,tiers:[120,200,300,420],ids:[100,300,500,700]},
  polytrack:{name:'Poly Track',daily:1,weekly:3,tiers:[1,3,7,12,17],rewards:extended},
  showdown:{name:'Pokémon Showdown',daily:1,weekly:3,tiers:[1,3,10,25,50],rewards:extended},
  snowrider3d:{name:'Snow Rider 3D',daily:50,weekly:100,tiers:[25,50,100,150]},
+ deathrun3d:{name:'Death Run 3D',daily:100,weekly:250,tiers:[100,250,500,750,1000],rewards:extended},
  crossyroad:{name:'Crossy Road',daily:50,weekly:120,tiers:[25,50,100,200]},
  chromedino:{name:'Dino Game',daily:500,weekly:1200,tiers:[200,500,1000,2000]},
  colorswitch:{name:'Color Switch',daily:5,weekly:12,tiers:[3,6,12,20]},
@@ -26,7 +27,7 @@ function challengeTitle(game,target){
  if(game==='stack')return 'Stack '+target+' blocks';
  return 'Score '+target.toLocaleString('en-US')+' or more in '+name;
 }
-const keys=Object.keys(games),rotation=keys.filter(k=>!["slope","colorswitch","snowrider3d"].includes(k)),legacyRotation=rotation.slice(0,rotation.indexOf("crossyroad")),dayMs=86400000,zoneOffset=7*3600000;
+const keys=Object.keys(games),rotation=keys.filter(k=>!["slope","colorswitch","snowrider3d"].includes(k)),legacyRotation=rotation.slice(0,rotation.indexOf("deathrun3d")),dayMs=86400000,zoneOffset=7*3600000;
 export function progressPeriods(now){
  const dayIndex=Math.floor((now-zoneOffset)/dayMs);
  const day=new Date(dayIndex*dayMs).toISOString().slice(0,10);
@@ -40,12 +41,12 @@ function challenges(now){
  function make(count,seed,period,kind){
   return Array.from({length:count},(_,i)=>{
    const game=challengeKeys[((seed+i)%challengeKeys.length+challengeKeys.length)%challengeKeys.length],g=games[game];
-   const target=g[kind], xp=kind==='daily'?[100,200,300][i]:[400,500,600,700,800,900,1000][i];
+   const target=g[kind], xp=kind==='daily'?[100,200,300][i]:[400,500,600,700,800,900][i];
    const title=challengeTitle(game,target);
    return {id:kind+':'+period+':'+game,game,title,target,xp,...(g.lower?{lower:true}:{})};
   });
  }
- return {daily:make(3,p.dayIndex,p.day,'daily'),weekly:make(7,Math.floor(p.monday/7),p.week,'weekly'),period:p};
+ return {daily:make(3,p.dayIndex,p.day,'daily'),weekly:make(6,Math.floor(p.monday/7),p.week,'weekly'),period:p};
 }
 function lifetime(values={},playMs=0){
  return keys.flatMap(game=>{

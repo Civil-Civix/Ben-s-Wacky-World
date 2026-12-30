@@ -4,7 +4,7 @@ WITH entries AS (
    CASE WHEN a.game IN ('bigtowertinysquare','bigtowertinysquare2') THEN -a.score ELSE a.score END AS value
  FROM arcade_scores a JOIN users u ON u.id=a.user_id
  WHERE u.banned=0 AND u.suspended_until<=CAST(strftime('%s','now') AS INTEGER)*1000
- AND a.game IN ('slope','cleggycar','reincarnage','bigtowertinysquare2','subwaysurfers','stack','flappybird','bigtowertinysquare','snowrider3d','crossyroad','chromedino','colorswitch')
+ AND a.game IN ('slope','cleggycar','reincarnage','bigtowertinysquare2','subwaysurfers','stack','flappybird','bigtowertinysquare','snowrider3d','crossyroad','deathrun3d','chromedino','colorswitch')
  UNION ALL
  SELECT 'polytrack',p.track,p.user_id,-p.frames
  FROM poly_records p JOIN users u ON u.id=p.user_id

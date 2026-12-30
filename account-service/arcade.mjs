@@ -1,7 +1,7 @@
 import {awardRecords,isNewRecord} from './records.mjs';
 import {friendFilter} from './friends.mjs';
 const timed=new Set(['bigtowertinysquare','bigtowertinysquare2']);
-export const arcadeGames=new Set(['slope','cleggycar','reincarnage',...timed,'snowrider3d','crossyroad','chromedino','colorswitch','subwaysurfers','stack','flappybird']);
+export const arcadeGames=new Set(['slope','cleggycar','reincarnage',...timed,'snowrider3d','crossyroad','deathrun3d','chromedino','colorswitch','subwaysurfers','stack','flappybird']);
 
 export async function saveArcade({env,me,now,data,fail,json,progressionEnabled=false}){
  const {game,score}=data||{};

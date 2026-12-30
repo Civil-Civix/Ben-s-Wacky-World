@@ -209,7 +209,7 @@
  window.addEventListener('wacky-account-change',()=>{if(boardAudience==='friends'&&!$('#leaderboard-panel').hidden)void loadBoard();});
  window.addEventListener('wacky-friends-change',()=>{if(boardAudience==='friends'&&!$('#leaderboard-panel').hidden)void loadBoard();});
  const timedGame=id=>id==='bigtowertinysquare'||id==='bigtowertinysquare2';
- const arcade={bigtowertinysquare:'Big Tower Tiny Square',snowrider3d:'Snow Rider 3D',crossyroad:'Crossy Road',chromedino:'Dino Game',colorswitch:'Color Switch',slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',bigtowertinysquare2:'Big Tower Tiny Square 2',subwaysurfers:'Subway Surfers',stack:'Stack',flappybird:'Flappy Bird'};
+ const arcade={deathrun3d:'Death Run 3D',bigtowertinysquare:'Big Tower Tiny Square',snowrider3d:'Snow Rider 3D',crossyroad:'Crossy Road',chromedino:'Dino Game',colorswitch:'Color Switch',slope:'Slope',cleggycar:'Eggy Car',reincarnage:'Reincarnage',bigtowertinysquare2:'Big Tower Tiny Square 2',subwaysurfers:'Subway Surfers',stack:'Stack',flappybird:'Flappy Bird'};
  function arcadeLabel(id,score){
   if(timedGame(id))return Math.floor(score/60000)+':'+String(Math.floor(score/1000)%60).padStart(2,'0')+(id==='bigtowertinysquare'?'.'+String(score%1000).padStart(3,'0'):'');
   return score.toLocaleString()+(id==='cleggycar'?' m':' points');

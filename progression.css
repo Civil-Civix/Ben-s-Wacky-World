@@ -237,3 +237,22 @@ body .sidebar:has(.nav-quests){gap:clamp(6px,calc(10vh - 53px),26px);overflow-y:
 @media(max-width:620px){#leaderboard-panel .leaderboard-tabs{flex-wrap:wrap}.board-picker{flex:1 1 100%}.board-grid{grid-template-columns:1fr}#leaderboard-panel .leaderboard-tabs>button{flex:1}}
 
 @media(max-width:540px){.leaderboard-heading{flex-wrap:wrap;gap:10px}.leaderboard-heading h1{font-size:clamp(22px,6.7vw,30px)}#leaderboard-refresh{padding:7px 10px}#leaderboard-panel .board-trigger{font-size:14px}.board-grid{max-height:34dvh}}
+
+#home-panel .home-quests{box-sizing:border-box;display:flex;gap:clamp(12px,3vw,38px);width:min(960px,100%);margin:24px auto 0;background:var(--panel);padding:20px 24px;border-radius:16px;font-size:16px;align-items:center;justify-content:start;text-align:left}
+#home-panel .home-quests>svg{width:24px;flex:none;margin-right:-7px}
+.home-quests>[data-home-period]{display:flex;flex:1;position:relative;flex-wrap:wrap;gap:6px;justify-content:space-between;font-size:14px;color:var(--muted);padding-bottom:12px}
+.home-quests span strong{color:var(--text);font-variant-numeric:tabular-nums}
+.home-quests>[data-home-period]:after{content:'';position:absolute;inset:auto 0 0;height:5px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--done,0%),var(--line) var(--done,0%))}
+#home-panel .home-quests:hover{border-color:var(--accent)}
+#home-panel .home-quests b{font-size:21px}
+:root:is([data-effect=pixelated],[data-effect=pixel-city],[data-effect=pixel-peaks]) #home-panel .home-quests{border-radius:3px}
+#leaderboard-panel .podium-person.place-1{background:linear-gradient(180deg,rgb(var(--accent-rgb)/.13),transparent),var(--surface)}
+#leaderboard-panel .podium-person.place-1:hover{border-color:var(--accent)}
+.career-name{gap:4px}
+@supports(field-sizing:content){.career-name input.rank-name{field-sizing:content;width:auto;padding-right:2px;min-width:1ch}}
+@media(max-width:560px){
+ #home-panel .home-quests{font-size:14px;padding:13px 12px;gap:10px}
+ #home-panel .home-quests>svg{width:17px}
+ #home-panel .home-quests b{display:none}
+ .home-quests>[data-home-period]{flex-direction:column;gap:1px;font-size:12px}
+}

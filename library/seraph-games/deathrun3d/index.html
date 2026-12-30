@@ -24,6 +24,43 @@
             <link rel="stylesheet" href="TemplateData56/style.css" />
             <script src="TemplateData56/UnityProgress.js"></script>
             <script src="Build/UnityLoader.js"></script>
+            <script id="bww-score">
+(()=>{
+  if(parent===window)return;
+  // Unity 5.6 draws text inside WebGL. Read only the formatted IL2CPP result
+  // string "SCORE: <points>". The live HUD uses "Score: " and practice has
+  // a separate completion message. Never submit a saved best as a new run.
+  let offset=0,previous=new Map(),current=new Map(),last=-Infinity;
+  function scan(){
+    const heap=window.gameInstance?.Module?.HEAPU32;
+    if(!heap||document.hidden)return;
+    // Search a bounded slice each tick to avoid blocking a frame on 256 MiB.
+    const end=Math.min(offset+524288,heap.length);
+    const slice=heap.subarray(offset,end);
+    for(let i=slice.indexOf(0x00430053);i!==-1;i=slice.indexOf(0x00430053,i+1)){
+      const at=offset+i;
+      if(heap[at+1]!==0x0052004f||heap[at+2]!==0x003a0045)continue;
+      const length=heap[at-1];
+      if(length<8||length>16||4*at+2*length>heap.byteLength)continue;
+      const text=String.fromCharCode(...new Uint16Array(heap.buffer,heap.byteOffset+4*at,length));
+      if(!/^SCORE: [0-9]+$/.test(text))continue;
+      const score=Number(text.slice(7));
+      current.set(at,score);
+      if(score>0&&previous.get(at)!==score&&performance.now()-last>750){
+        last=performance.now();
+        parent.postMessage({type:'bww:arcade-score',game:'deathrun3d',score},'*');
+      }
+    }
+    offset=end;
+    if(end===heap.length){
+      offset=0;
+      previous=current;
+      current=new Map();
+    }
+  }
+  setInterval(scan,16);
+})();
+            </script>
             <script>
                 var gameInstance = UnityLoader.instantiate("gameContainer", "Build/death_run_wasm_v1.json", {
                     onProgress: UnityProgress,

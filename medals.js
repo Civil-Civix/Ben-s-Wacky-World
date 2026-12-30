@@ -12,6 +12,7 @@
   const eye=path('M24 50Q50 20 76 50Q50 80 24 50Z',white,3)+dot(50,50,11,ice,2)+dot(50,50,6,ink)+dot(47,47,2);
   const clock=dot(50,50,20,white,3)+path('M50 36V50L60 56','none',5);
   const icons={
+    deathrun3d:path('M20 23H80V76H20Z','#502269',3)+path('M20 23L43 43H57L80 23M20 76L43 55H57L80 76M43 43V55M57 43V55','none',3,ice)+path('M24 62H42V78H24ZM59 22H77V39H59ZM23 30H34V44H23Z',red,3)+path('M52 67H62V77H52Z',gold,2),
     snowrider3d:path('M22 63 43 28 52 44 60 34 78 63Z',ice,3)+path('M33 45 43 28 53 45 45 41 40 46Z',white)+path('M29 66H65L73 58','none',5,red),
     crossyroad:path('M31 67V41H39V31H58V44H68V53H58V67Z',white,3)+path('M40 30V24H53V30Z',red)+dot(51,39,3,ink)+path('M58 45H69V51H58Z',gold),
     chromedino:path('M25 42 36 53H44V31H69V44H54V50H61V54H53L47 64V72H42V65H36V72H31V61L25 56Z','#60e58f',3)+dot(51,37,2,ink),

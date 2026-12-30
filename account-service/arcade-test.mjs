@@ -13,7 +13,7 @@ test('arcade rankings and personal bests',async()=>{
  })})}}};
  const save=(game,id,score)=>saveArcade({...ctx,me:{id},data:{game,score}});
  const board=(game,friendId,q='')=>arcadeBoard({...ctx,url:new URL('https://example.org/?mode='+game+'&q='+q),friendId});
- assert.equal(arcadeGames.size,12);
+ assert.equal(arcadeGames.size,13);
  for(const game of arcadeGames){
   const timed=game.startsWith('bigtowertinysquare'),best=timed?10000:90000;
   await save(game,'a',50000);

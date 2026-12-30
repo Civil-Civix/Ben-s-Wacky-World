@@ -110,3 +110,44 @@
   draw();
  };
 })();
+
+(()=>{
+ const link=document.querySelector('.home-quests'),home=document.querySelector('#home-panel');
+ if(!link||!home)return;
+ let timer,seq=0,last=0,owner;
+ const periods=['daily','weekly'];
+ function paint(data){
+  for(const key of periods){
+   const node=link.querySelector('[data-home-period="'+key+'"]'),list=data?.[key]||[];
+   const count=list.filter(q=>q.completed).length;
+   node.textContent=key==='daily'?'Daily':'Weekly';
+   if(!list.length)continue;
+   const label=document.createElement('strong');
+   label.textContent=count+' / '+list.length;
+   node.append(label);
+   node.style.setProperty('--done',100*count/list.length+'%');
+  }
+  link.setAttribute('aria-label','Quests. '+periods.map(key=>link.querySelector('[data-home-period="'+key+'"]').innerText).join(', '));
+ }
+ function queue(){
+  clearTimeout(timer);
+  timer=setTimeout(async()=>{
+   if(home.hidden||document.hidden||!window.WackyAccount)return;
+   const id=WackyAccount.user?.id||'guest';
+   if(owner!==id){last=0;owner=id;paint(null)}
+   if(Date.now()-last<30000)return;
+   const generation=++seq;
+   try{
+    const data=await WackyAccount.api('/progression');
+    if(generation!==seq||id!==(WackyAccount.user?.id||'guest'))return;
+    paint(data);last=Date.now();
+   }catch{last=0;}
+  },200);
+ }
+ new MutationObserver(queue).observe(home,{attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('wacky-account-change',queue);
+ window.addEventListener('wacky-game-change',e=>{if(!e.detail.playing){last=0;queue()}});
+ document.addEventListener('visibilitychange',queue);
+ function reset(){setTimeout(()=>{last=0;queue();reset()},86401000-((Date.now()-25200000)%86400000))}
+ reset();queue();
+})();

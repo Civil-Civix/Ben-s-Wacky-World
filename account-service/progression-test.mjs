@@ -35,7 +35,7 @@ test('Arizona periods and identical guest challenges',()=>{
  assert.deepEqual(progressPeriods(Date.parse('2026-12-28T06:59:59Z')).day,'2026-12-27');
  assert.equal(progressPeriods(Date.parse('2026-12-28T07:00:00Z')).week,'2026-12-28');
  const p=progressPreview(now);
- assert.equal(p.daily.length,3);assert.equal(p.weekly.length,7);
+ assert.equal(p.daily.length,3);assert.equal(p.weekly.length,6);
  assert.deepEqual(p,progressPreview(now));
 });
 test('retroactive personal bests, idempotent awards and recurring playtime',async()=>{
@@ -84,7 +84,7 @@ test('Krillion and Poly Track triggers preserve daily results and featured bonus
 
 test('full quest rotations use balanced targets and preserve XP and multiplayer goals',()=>{
  const targets={
-  cleggycar:[150,350],reincarnage:[200,600],bigtowertinysquare2:[2100000,1500000],
+  cleggycar:[150,350],reincarnage:[30,50],deathrun3d:[100,250],bigtowertinysquare2:[2100000,1500000],
   subwaysurfers:[2000,7500],stack:[25,65],flappybird:[7,15],krillion:[180,300],
   crossyroad:[50,120],chromedino:[500,1200],bigtowertinysquare:[2100000,1500000],
   polytrack:[1,3],showdown:[1,3]
@@ -93,7 +93,7 @@ test('full quest rotations use balanced targets and preserve XP and multiplayer 
   const seen=new Set();
   for(let i=0;i<14;i++){
    const list=progressPreview(now+7*86400000+i*86400000*(index?7:1))[period];
-   assert.deepEqual(list.map(c=>c.xp),index?[400,500,600,700,800,900,1000]:[100,200,300]);
+   assert.deepEqual(list.map(c=>c.xp),index?[400,500,600,700,800,900]:[100,200,300]);
    for(const c of list){
     assert.equal(c.target,targets[c.game]?.[index],c.game);
     assert.equal(!!c.lower,c.game.startsWith('bigtowertinysquare'));
@@ -122,7 +122,7 @@ test('grandfather awards without reissuing XP when targets change',async()=>{
 test('new rotation starts Monday in Arizona and both tower games retain fastest times',async()=>{
  const {db,env}=fixture();
  const start=Date.parse('2027-01-04T07:00:00Z');
- assert.deepEqual(progressPreview(start-1).weekly.map(c=>c.game),['subwaysurfers','stack','flappybird','krillion','polytrack','showdown','cleggycar']);
+ assert.deepEqual(progressPreview(start-1).weekly.map(c=>c.game),['subwaysurfers','stack','flappybird','krillion','polytrack','showdown']);
  for(const game of ['bigtowertinysquare','bigtowertinysquare2']){
   await captureRun(env,'a',start,game,1500000);
   await captureRun(env,'a',start,game,2100000);
@@ -131,6 +131,19 @@ test('new rotation starts Monday in Arizona and both tower games retain fastest 
   const tiers=(await syncProgress(env,'a',start)).lifetime.filter(c=>c.game===game);
   assert.deepEqual(tiers.map(c=>c.target/60000),[40,30,22,16]);
   assert.deepEqual(tiers.map(c=>c.completed),[true,true,false,false]);
+ }
+ db.close();
+});
+
+test('extra milestones keep existing keys and grant each award once',async()=>{
+ const {db,env}=fixture();
+ for(const [game,score] of [['deathrun3d',1000],['stack',125],['cleggycar',1000]]){
+  db.prepare('INSERT INTO arcade_scores VALUES(?,?,?)').run(game,'a',score);
+  const state=await syncProgress(env,'a',now);
+  const list=state.lifetime.filter(i=>i.game===game);
+  assert.equal(list.at(-1).target,score);
+  assert.equal(list.filter(i=>i.completed).length,5);
+  assert.equal((await syncProgress(env,'a',now)).xp,state.xp);
  }
  db.close();
 });

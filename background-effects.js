@@ -19,7 +19,7 @@
   const pad=cloud?p.radius:8;if(p.x < -pad)p.x=w+pad;if(p.x>w+pad)p.x=-pad;if(p.y < -pad)p.y=h+pad;if(p.y>h+pad)p.y=-pad;
  }
  const landscape=()=>effect==='pixel-city'||effect==='pixel-peaks';
- let terrain;
+ let terrain,tinted;
  function buildTerrain(){
   const size=Math.max(3,Math.ceil(Math.max(w,h)/410));
   const art=document.createElement('canvas'),W=art.width=Math.ceil(w/size),H=art.height=Math.ceil(h/size);
@@ -27,11 +27,11 @@
   let seed=773;
   const rand=n=>Math.floor(((seed=seed*16807%2147483647)/2147483647)*n);
   const block=(x,y,a,b,c)=>{pen.fillStyle=c;pen.fillRect(Math.floor(x),Math.floor(y),a,b);};
-  const mx=Math.floor(W*.82),my=Math.floor(H*.22),r=Math.max(6,Math.floor(Math.min(W,H)*.084));
-  for(let i=-r;i<=r;i++){
-   const a=Math.round(Math.sqrt(r*r-i*i));
-   if(!city||i<2||i%4)block(mx-a,my+i,2*a+1,1,city?(i>0?'#ff819a':'#ffdd94'):'#fff6d1');
-  }
+  const sky=pen.createLinearGradient(0,0,0,H*.72);
+  sky.addColorStop(0,'#10101a');
+  sky.addColorStop(.5,city?'#34343e':'#494957');
+  sky.addColorStop(1,city?'#93939c':'#b5b5be');
+  pen.fillStyle=sky;pen.fillRect(0,0,W,H);
   if(city){
    for(let layer=0;layer<3;layer++){
     for(let x=-4;x<W;){
@@ -74,36 +74,38 @@
    }
    block(0,H*.86,W,H,'#163455');
    for(let i=0;i<W;i++)block(rand(W),H*.86+rand(H*.14),rand(8)+1,1,'#265377');
-   for(let i=0;i<H*.14;i++)block(mx-r+rand(r),H*.86+i,rand(r)+3,1,'#96cdda');
+
   }
   terrain=art;
+  tinted=document.createElement('canvas');
+  tinted.width=W;tinted.height=H;
  }
  function drawLandscape(){
-  const city=effect==='pixel-city',sky=ctx.createLinearGradient(0,0,0,h*.72);
-  sky.addColorStop(0,city?'#100f30':'#091936');
-  sky.addColorStop(.5,city?'#45285f':'#266786');
-  sky.addColorStop(1,city?'#f77888':'#ffb698');
+  // Recolor only the cached low-resolution artwork. Preserve the lightness
+  // of windows and snowcaps even when users pick a dark accent.
+  const pen=tinted.getContext('2d');
+  pen.globalCompositeOperation='source-over';
+  pen.drawImage(terrain,0,0);
+  pen.globalCompositeOperation='color';
+  const wash=pen.createLinearGradient(0,0,terrain.width,terrain.height*.25);
+  const end=splitColors?secondaryPalette:primaryPalette;
+  wash.addColorStop(0,color);
+  wash.addColorStop(.32,color);
+  wash.addColorStop(.68,end.color);
+  wash.addColorStop(1,end.color);
+  pen.fillStyle=wash;
+  pen.fillRect(0,0,terrain.width,terrain.height);
   ctx.save();
-  ctx.globalAlpha=light?.32:.82;
-  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  const s=w/terrain.width;
-  ctx.fillStyle='#fffaeb';
-  points.forEach((p,i)=>{
-   const x=Math.floor(p.x/s)*s,y=Math.floor(p.y*.45/s)*s;
-   ctx.globalAlpha=.45+.35*Math.sin(time+p.phase);
-   ctx.fillRect(x,y,s,s);
-   if(i%13===0){ctx.fillRect(x-s,y,s*3,s);ctx.fillRect(x,y-s,s,s*3);}
-  });
   ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=light?.36:.87;
-  ctx.drawImage(terrain,0,0,w,h);
+  ctx.drawImage(tinted,0,0,w,h);
   ctx.restore();
  }
  function resize(){
   w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
   if(landscape())buildTerrain();
-  const baseCount=effect==='pixelated'?Math.max(14,Math.round(w*h/32000)):effect==='matrix'?Math.ceil(w/34):effect==='constellation'?65:effect==='presents'?36:effect==='casino'?38:effect==='cherry-blossom'?60:effect==='halloween'?24:150;
+  const baseCount=landscape()?0:effect==='pixelated'?Math.max(14,Math.round(w*h/32000)):effect==='matrix'?Math.ceil(w/34):effect==='constellation'?65:effect==='presents'?36:effect==='casino'?38:effect==='cherry-blossom'?60:effect==='halloween'?24:150;
   points=Array.from({length:Math.round(baseCount*amount)},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random(),speed:12+Math.random()*22,phase:Math.random()*6.28,vx:0,vy:0}));
   gas=Array.from({length:Math.round(7*amount)},()=>({x:Math.random()*w,y:Math.random()*h,radius:Math.min(w,h)*(.22+Math.random()*.24),phase:Math.random()*6.28,vx:0,vy:0}));
   draw(0);
@@ -256,7 +258,7 @@
  new ResizeObserver(updateChatMask).observe(document.querySelector('#ai-content'));
  function sync(){
   updateChatMask();canvas.hidden=effect==='none'||effect==='snow';
-  const running=!paused()&&animate&&!canvas.hidden&&!((effect==='audio-bars'||effect==='pixelated'||landscape())&&barsReducedMotion.matches);
+  const running=!landscape()&&!paused()&&animate&&!canvas.hidden&&!((effect==='audio-bars'||effect==='pixelated'||landscape())&&barsReducedMotion.matches);
   // Keep a running frame and its clock. Frequent UI updates must not reset elapsed time.
   if(!running){cancelAnimationFrame(raf);raf=0;}
   if(!paused())draw(0);
@@ -265,7 +267,7 @@
  function palette(next){return {color:next,highlight:'#'+next.slice(1).match(/../g).map(v=>Math.round(parseInt(v,16)*.65+255*.35).toString(16).padStart(2,'0')).join(''),ink:'#'+next.slice(1).match(/../g).map(v=>Math.round(parseInt(v,16)*.35).toString(16).padStart(2,'0')).join('')};}
  function selectPalette(i){const p=splitColors&&Math.abs(i%2)===1?secondaryPalette:primaryPalette;if(p){color=p.color;ink=p.ink;highlight=p.highlight;}ctx.fillStyle=color;ctx.strokeStyle=color;}
  function setPalette(next){primaryPalette=palette(next);selectPalette(0);}
- window.setBackgroundEffectColor=next=>{setPalette(next);if(!animate&&!paused())draw(0);};
+ window.setBackgroundEffectColor=next=>{if(next===primaryPalette?.color)return;setPalette(next);if((!animate||landscape())&&!paused())draw(0);};
  window.setBackgroundEffect=(settings)=>{musicSensitivity=Number.isFinite(settings.musicSensitivity)?Math.max(.25,Math.min(5,settings.musicSensitivity)):1;musicPosition=Number.isFinite(settings.musicPosition)?Math.max(0,Math.min(100,settings.musicPosition)):53;const changed=effect!==settings.effect||amount!==(settings.amount||1);amount=settings.amount||1;light=settings.background==='snow'&&settings.effect!=='cherry-blossom';effect=settings.effect;splitColors=settings.accentMode==='split';secondaryPalette=palette(settings.secondaryEffectColor||settings.effectColor||settings.accent);setPalette(settings.effectColor||settings.accent);animate=settings.snow;speed=settings.speed||1;if(changed)resize();sync();};
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',sync);window.addEventListener('hashchange',sync);window.addEventListener('resize',()=>{resize();sync();});
