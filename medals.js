@@ -51,6 +51,7 @@
     'M31 8H69L92 31V69L69 92H31L8 69V31Z',
     'M50 3 68 15 88 12 92 53 79 78 50 97 21 78 8 53 12 12 32 15Z'
   ];
+  let omegaId=0;
   function badge(icon,tier,color,locked,rank=false){
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 100 100');
@@ -70,6 +71,20 @@
       }).join('')+mirror(path('M26 18 28 23 33 25 28 27 26 32 24 27 19 25 24 23Z',white));
     if(rank && tier>=4) body=wings+scale(.84,body);
     if(rank && tier>=12) body=body+star(50,12,1,trim)+mirror(star(32,15,.6,bright));
+    if(rank && tier===15){
+      svg.classList.add('omega-crest');
+      const prism='omega-prism-'+(++omegaId),shine='url(#'+prism+')';
+      const flight=mirror(path('M29 34 2 21 8 42 17 47 8 46 16 60 24 63 17 65 34 79Z',shine,3)+
+        path('M7 28 28 39 26 49Z','#fffbe5')+path('M15 51 26 54 28 62Z','#482988'));
+      const shield='M50 13 83 27 78 65 68 82 50 97 32 82 22 65 17 27Z';
+      body='<defs><linearGradient id="'+prism+'" x2="100%" y2="80%"><stop stop-color="#fff6ae"/><stop offset=".28" stop-color="#ffc84a"/><stop offset=".5" stop-color="#fff"/><stop offset=".66" stop-color="#58f6ff"/><stop offset="1" stop-color="#a66cff"/></linearGradient></defs>'+
+        flight+path(shield,shine,3)+scale(.84,path(shield,'#160e38',2))+
+        path('M50 24 75 34 70 63 50 86 30 63 25 34Z','#372275',1,'#9c83ff')+
+        path('M50 24 75 34 50 86Z','#21174d')+
+        path('M27 26 21 7 39 17 50 2 61 17 79 7 73 26 50 20Z',gold,3)+
+        path('M50 6 57 15 50 23 43 15Z','#66faff',2)+
+        group('translate(0 3)',scale(.91,icon))+star(50,83,.94,white)+mirror(star(35,75,.54,gold));
+    }
     svg.innerHTML='<g stroke-linejoin="round" stroke-linecap="round">'+body+'</g>';
     if(locked){
       svg.style.filter='grayscale(1)';
@@ -77,7 +92,7 @@
     }
     return svg;
   }
-  const colors=['#b4c4d5','#8aced0','#76d6a5','#7ab9ff','#b9e975','#ff9969','#68e2fc','#c49aff','#e18aff','#ff676f','#ffbf5e','#a696ff','#ffe575','#f9ccff','#50f6ce','#ff8ed7'];
+  const colors=['#b4c4d5','#8aced0','#76d6a5','#7ab9ff','#b9e975','#ff9969','#68e2fc','#c49aff','#e18aff','#ff676f','#ffbf5e','#a696ff','#ffe575','#f9ccff','#50f6ce','#ffdf83'];
   window.careerRank=index=>{
     const i=Math.min(15,Math.max(0,index|0));
     return badge(ranks[i],i,colors[i],false,true);

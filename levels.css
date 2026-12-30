@@ -26,3 +26,22 @@ body:has(#career-hud:not([hidden])) :is(#messages-panel,#ai-panel){padding-top:6
  .messages-room-heading .home-online{font-size:10px;padding:4px 6px}
  .messages-room-heading{gap:4px;padding-right:6px;flex-wrap:wrap}
 }
+
+/* Wacky Omega */
+@property --omega-light{syntax:"<color>";inherits:true;initial-value:#ffdf83}
+@keyframes omega-light{0%,100%{--omega-light:#ffdf83}33%{--omega-light:#71f5ff}67%{--omega-light:#ca9cff}}
+@keyframes omega-sheen{to{background-position:200% center}}
+.rank-name.omega,.omega-crest{animation:omega-light 9s ease-in-out infinite}
+.rank-name.omega{--rank-color:var(--omega-light,#ffdf83);--rank-dark:color-mix(in srgb,var(--rank-color) 44%,black)}
+.omega-crest{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--omega-light,#ffdf83) 55%,transparent))}
+@supports (background-clip:text){
+ #career-hud.omega strong,.career-main .career-rank.omega,.career-rank.omega{
+  background-image:linear-gradient(105deg,#ffdf83 0%,#fffbe6 12%,#71f5ff 27%,#ca9cff 40%,#ffdf83 50%,#fffbe6 62%,#71f5ff 77%,#ca9cff 90%,#ffdf83 100%);
+  background-size:200% 100%;background-clip:text;color:transparent!important;
+  animation:omega-sheen 10s linear infinite,omega-light 9s ease-in-out infinite;
+  text-shadow:0 0 10px color-mix(in srgb,var(--omega-light,#ffdf83) 35%,transparent)
+ }
+ :root:is([data-background=snow],[data-custom-theme=light]) #career-hud.omega strong{background-image:linear-gradient(105deg,#854800,#006171,#6234ab,#854800,#006171,#6234ab,#854800)}
+}
+@media(prefers-reduced-motion:reduce){.rank-name.omega,.omega-crest,#career-hud.omega strong,.career-main .career-rank.omega,.career-rank.omega{animation:none}}
+@media(forced-colors:active){#career-hud.omega strong,.career-main .career-rank.omega,.career-rank.omega{color:CanvasText!important;background:none}}

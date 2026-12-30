@@ -9,10 +9,12 @@
    name,level:5*(i+1),type:['border','glow','banner','title','theme'][i%5],
    color:['#38e89c','#ff995d','#ff6787','#ffe68c','#44f3cb','#ff5e57','#87e7ff','#9488ff','#ffce58','#b995ff','#ffbe64','#ff74b3','#57ecc9','#d4aaff','#76a8ff','#fbe287','#ffc560','#61ffbc','#ffb6ea','#ceacff'][i]
  }));
- const colors=['#b4c4d5','#8aced0','#76d6a5','#7ab9ff','#b9e975','#ff9969','#68e2fc','#c49aff','#e18aff','#ff676f','#ffbf5e','#a696ff','#ffe575','#f9ccff','#50f6ce','#ff8ed7'];
+ const colors=['#b4c4d5','#8aced0','#76d6a5','#7ab9ff','#b9e975','#ff9969','#68e2fc','#c49aff','#e18aff','#ff676f','#ffbf5e','#a696ff','#ffe575','#f9ccff','#50f6ce','#ffdf83'];
  function tint(node,n){
   const i=ranks.indexOf(rank(n));
   node.classList.add('rank-name');
+  node.classList.toggle('omega',n===100);
+  if(n===100){node.style.removeProperty('--rank-color');node.style.removeProperty('--rank-dark');return;}
   node.style.setProperty('--rank-color',colors[i]);
   node.style.setProperty('--rank-dark','color-mix(in srgb,'+colors[i]+' 48%,black)');
  }
