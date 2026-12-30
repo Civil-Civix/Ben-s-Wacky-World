@@ -26,7 +26,7 @@
   tint(hud,n);
   hud.querySelector('strong').textContent=r.name;
   hud.querySelector('b').textContent='Lv. '+n;
-  hud.querySelector('small').textContent=xp.toLocaleString()+' XP';
+  hud.querySelector('small').textContent=n===100?'Max level':(threshold(n+1)-xp).toLocaleString()+' XP to next level';
   hud.style.setProperty('--fill',(n===100?100:100*(xp-threshold(n))/(threshold(n+1)-threshold(n)))+'%');
   hud.hidden=false;
  }
