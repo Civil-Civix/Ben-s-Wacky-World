@@ -85,8 +85,8 @@
    a.strength=(a.click?1.25:.68)*a.life;
   }
   ctx.save();
-  for(let y=(h%step)/2;y<h;y+=step){
-   for(let x=(w%step)/2;x<w;x+=step){
+  for(let row=0,y=(h%step)/2;y<h;y+=step,row++){
+   for(let col=0,x=(w%step)/2;x<w;x+=step,col++){
     let peak=0,dx=0,dy=0;
     for(const a of waves){
      const sx=x-a.x,sy=y-a.y,d=Math.sqrt(sx*sx+sy*sy),offset=d-a.radius;
@@ -100,7 +100,7 @@
      }
     }
     const v=Math.min(1,peak);
-    if(splitColors)selectPalette(x<w/2?0:1);
+    if(splitColors)selectPalette(row+col);
     ctx.fillStyle=v>.45&&!light?highlight:color;
     ctx.globalAlpha=.17+.68*v;
     ctx.beginPath();ctx.arc(x+dx,y+dy,1.27+2.9*v,0,Math.PI*2);ctx.fill();
