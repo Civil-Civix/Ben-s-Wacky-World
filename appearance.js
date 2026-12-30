@@ -2,7 +2,7 @@
 (() => {
   const key = 'bens-wacky-world.appearance.v1';
   const defaults = {background:'obsidian',customBackground:'#26304D',accent:'#20C392',effect:'presents',speed:1,amount:1,musicSensitivity:1,musicPosition:53,snow:true,secondaryAccent:'#FF4242',accentMode:'split'};
-  const effects = ['pixelated','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
+  const effects = ['pixelated','aurora','jellyfish','presents','none','audio-bars','nova','snow','matrix','constellation','topography','starfield','casino','cherry-blossom','halloween'];
 
   // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
   const glyphs = {
@@ -24,6 +24,9 @@
   }
   document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
     '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>');
+  document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
+    '<button type="button" data-effect="aurora" aria-pressed="false"><span class="effect-sample" aria-hidden="true"><svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 9Q7 2 12 7T22 5M2 14Q7 7 12 12T22 10M2 19Q7 12 12 17T22 15"/></svg></span>Aurora</button>'+
+    '<button type="button" data-effect="jellyfish" aria-pressed="false"><span class="effect-sample" aria-hidden="true"><svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12C3 0 21 0 21 12Q18 15 15 12Q12 15 9 12Q6 15 3 12ZM7 14c3 3-3 3 0 6M12 14c3 3-3 4 0 8M17 14c3 3-3 3 0 6"/></svg></span>Jellyfish</button>');
   const customBackground=document.querySelector('#custom-background');
   const backgrounds = ['midnight','obsidian','slate','mocha','moss','crimson','violet','snow','mustard','custom'];
   const root = document.documentElement;

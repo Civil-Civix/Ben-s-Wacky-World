@@ -796,8 +796,8 @@ AGQAAABkAAAAZAAA/gwAAABkAAAAZAAAAGQAAABkAAAAZAAA/gwAAABkAAABLAAAAGQAAP4MAAAAZAAA
 :root[data-effect="pixelated"] svg.pixel-glyph{display:block;stroke:none;fill:currentColor}
 :root[data-effect="pixelated"] svg{shape-rendering:crispEdges}
 :root[data-effect="pixelated"] :is(.sidebar>*,.launch-tile,.game-card,.settings-card,.effect-options button,.effect-sample){border-radius:2px}
-:root[data-effect="pixelated"] :is(.launch-tile,.game-card){box-shadow:0 4px 0 rgb(var(--accent-rgb)/.3)}
-:root[data-effect="pixelated"] :is(.launch-tile,.game-card):hover{box-shadow:0 4px 0 var(--accent)}
+:root[data-effect="pixelated"] :is(.launch-tile,.game-card,.home-quests){box-shadow:0 4px 0 rgb(var(--accent-rgb)/.3)}
+:root[data-effect="pixelated"] :is(.launch-tile,.game-card,.home-quests):hover{box-shadow:0 4px 0 var(--accent)}
 :root[data-effect="pixelated"] :is(.game-card,[data-account-avatar]) img{image-rendering:pixelated}
 
 /* Highlight the existing Games tile without duplicating it. */
