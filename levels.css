@@ -4,11 +4,11 @@
 .rank-name .xp-tag{display:inline-block;vertical-align:middle;color:var(--muted);font:650 11px/1.45 system-ui;letter-spacing:0;text-transform:none;margin-inline-start:7px;white-space:nowrap;text-shadow:none}
 #public-profile-name .xp-tag,#my-name .xp-tag{border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-size:12px;margin-left:10px;background:var(--surface);color:var(--text)}
 #progression-panel[hidden],body.playing #progression-panel,body.playing #career-hud,#career-hud[hidden]{display:none}
-#career-hud{position:fixed;z-index:12;top:12px;right:clamp(12px,2vw,32px);display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 5px 16px #0002;overflow:hidden;padding:9px 14px 11px;font:600 13px/1.2 system-ui;text-shadow:none}
+#career-hud{position:fixed;z-index:12;top:12px;right:clamp(12px,2vw,32px);display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 5px 16px #0002;overflow:visible;padding:10px 14px;font:600 13px/1.2 system-ui;text-shadow:none}
 #career-hud b{font-size:12px;color:var(--text)}
 #career-hud strong{font-size:13px;text-shadow:0 0 10px color-mix(in srgb,var(--rank-color) 35%,transparent)}
 #career-hud small{border-left:1px solid var(--line);padding-left:10px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
-#career-hud:after{content:"";position:absolute;bottom:0;left:0;height:2px;width:var(--fill);background:var(--rank-ink)}
+#career-hud:after{content:"";position:absolute;top:-6px;left:0;height:3px;width:var(--fill);border-radius:3px;background:var(--rank-ink);pointer-events:none}
 #career-hud:hover{border-color:var(--rank-ink)}
 body:has(#career-hud:not([hidden])) :is(#catalog,#leaderboard-panel,#progression-panel.wacky-progression,#settings-panel,#home-panel){padding-top:max(68px,7vh)}
 body:has(#career-hud:not([hidden])) :is(#messages-panel,#ai-panel){padding-top:60px}
@@ -20,7 +20,7 @@ body:has(#career-hud:not([hidden])) :is(#messages-panel,#ai-panel){padding-top:6
 #progression-panel .wp-hero{border-color:var(--line)}
 @media(max-height:720px){body .sidebar{gap:10px}}
 @media(max-width:700px){
- #career-hud{top:8px;right:8px;gap:7px;padding:8px 10px 10px;max-width:calc(100vw - 72px)}
+ #career-hud{top:12px;right:8px;gap:7px;padding:9px 10px;max-width:calc(100vw - 72px)}
  #career-hud b,#career-hud small,#career-hud strong{font-size:11px}
  .career-identity{width:100%;font-size:16px}
  .messages-room-heading .home-online{font-size:10px;padding:4px 6px}

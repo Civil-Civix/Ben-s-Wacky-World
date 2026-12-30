@@ -22,9 +22,8 @@
       link.insertAdjacentHTML('afterbegin','<svg class="pixel-glyph" viewBox="0 0 12 12" aria-hidden="true"><path fill-rule="evenodd" d="'+path+'"/></svg>');
     });
   }
-  document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
-    '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>');
-  document.querySelector('.effect-options').insertAdjacentHTML('beforeend',
+  document.querySelector('.effect-options').insertAdjacentHTML('afterbegin',
+    '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>'+
     '<button type="button" data-effect="aurora" aria-pressed="false"><span class="effect-sample" aria-hidden="true"><svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 9Q7 2 12 7T22 5M2 14Q7 7 12 12T22 10M2 19Q7 12 12 17T22 15"/></svg></span>Aurora</button>'+
     '<button type="button" data-effect="ripple" aria-pressed="false"><span class="effect-sample" aria-hidden="true"><svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/></svg></span>Ripple</button>');
   const customBackground=document.querySelector('#custom-background');
