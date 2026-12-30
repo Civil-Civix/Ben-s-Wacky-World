@@ -38,6 +38,29 @@ test('Arizona periods and identical guest challenges',()=>{
  assert.equal(p.daily.length,3);assert.equal(p.weekly.length,6);
  assert.deepEqual(p,progressPreview(now));
 });
+test('Krillion is the third daily, awards once at 300 and resets at Arizona midnight',async()=>{
+ for(let i=0;i<365;i++){
+  const {daily}=progressPreview(now+i*86400000);
+  assert.equal(new Set(daily.map(c=>c.game)).size,3);
+  assert.equal(daily[2].game,'krillion');
+  assert.equal(daily[2].target,300);
+  assert.equal(daily[2].xp,300);
+ }
+ const {db,env}=fixture(),midnight=Date.parse('2026-12-29T07:00:00Z');
+ const submit=db.prepare('INSERT INTO krillion_results VALUES(?,?,?)');
+ submit.run('b',299,now);
+ assert.equal((await syncProgress(env,'b',now)).daily[2].completed,false);
+ submit.run('a',300,now);
+ const first=await syncProgress(env,'a',now);
+ assert.equal(first.daily[2].completed,true);
+ assert.equal((await syncProgress(env,'a',midnight-1)).xp,first.xp);
+ const next=await syncProgress(env,'a',midnight);
+ assert.equal(next.daily[2].completed,false);
+ assert.equal(next.daily[2].current,0);
+ submit.run('a',301,midnight);
+ assert.equal((await syncProgress(env,'a',midnight)).xp,first.xp+300);
+ db.close();
+});
 test('retroactive personal bests, idempotent awards and recurring playtime',async()=>{
  const {db,env}=fixture();
  db.exec("INSERT INTO arcade_scores VALUES('slope','a',83); UPDATE users SET play_ms=1200000 WHERE id='a'");
@@ -85,7 +108,7 @@ test('Krillion and Poly Track triggers preserve daily results and featured bonus
 test('full quest rotations use balanced targets and preserve XP and multiplayer goals',()=>{
  const targets={
   cleggycar:[150,350],reincarnage:[30,50],deathrun3d:[100,250],bigtowertinysquare2:[2100000,1500000],
-  subwaysurfers:[2000,7500],stack:[25,65],flappybird:[7,15],krillion:[180,300],
+  subwaysurfers:[2000,7500],stack:[25,65],flappybird:[7,15],krillion:[300,300],
   crossyroad:[50,120],chromedino:[500,1200],bigtowertinysquare:[2100000,1500000],
   polytrack:[1,3],showdown:[1,3]
  };
