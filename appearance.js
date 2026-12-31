@@ -7,7 +7,8 @@
   // Pixel glyphs on a 12x12 grid. Keep the original links, labels and avatars.
   const glyphs = {
     '.nav-quests,.home-quests':'M0 5H3V6H4V7H5V6H6V5H7V4H8V3H9V2H12V5H11V6H10V7H9V8H8V9H7V10H6V11H3V10H2V9H1V8H0Z',
-    '.nav-home':'M5 1h2v1h1v1h1v1h1v1h1v2h-1v4H7V7H5v4H2V7H1V5h1V4h1V3h1V2h1Z',
+    '.nav-home':'M5 1H7V2H8V3H9V1H11V5H12V7H10V11H8V7H6V11H2V7H0V6H1V5H2V4H3V3H4V2H5ZM3 7H5V9H3Z',
+    '.nav-music,.music-tile':'M4 1H8V2H10V3H11V5H12V10H11V11H8V6H10V4H9V3H3V4H2V6H4V11H1V10H0V5H1V3H2V2H4ZM1 7H2V9H1ZM10 7H11V9H10Z',
     '.nav-game,.launch-tile[href="#all"]':'M2 3h8v1h1v3h1v3H9V9H8V8H4v1H3v1H0V7h1V4h1ZM3 4v1H2v1h1v1h1V6h1V5H4V4ZM8 4v1h1V4ZM9 6v1h1V6Z',
     '.nav-messages,.launch-tile[href="#messages"]':'M2 1h8v1h1v6h-1v1H5v1H4v1H2V8H1V2h1ZM3 4v1h6V4ZM3 6v1h4V6Z',
     '.nav-ai,.launch-tile[href="#ai"]':'M4 2h1v2h1v1h1v1h2v1H7v1H6v1H5v2H4V9H3V8H2V7H0V6h2V5h1V4h1ZM9 0h1v1h1v1h-1v1H9V2H8V1h1ZM10 8h1v1h1v1h-1v1h-1v-1H9V9h1Z',
@@ -17,11 +18,14 @@
     '.nav-instagram':'M2 1h8v1h1v8h-1v1H2v-1H1V2h1ZM3 2v1H2v6h1v1h6V9h1V3H9V2ZM5 4h2v1h1v2H7v1H5V7H4V5h1ZM5 5v2h2V5ZM8 3h1v1H8Z',
     '.launch-tile[href^="https://sites.google.com"]':'M0 2h2v6h2V5h1V4h2v1h1v3h2V2h2v7h-1v1H8V9H7V7H5v2H4v1H1V9H0Z'
   };
-  for (const [selector,path] of Object.entries(glyphs)) {
-    document.querySelectorAll(selector).forEach(link=>{
-      link.insertAdjacentHTML('afterbegin','<svg class="pixel-glyph" viewBox="0 0 12 12" aria-hidden="true"><path fill-rule="evenodd" d="'+path+'"/></svg>');
-    });
-  }
+  // The deferred music script creates its buttons after this script runs.
+  document.addEventListener('DOMContentLoaded',()=>{
+    for (const [selector,path] of Object.entries(glyphs)) {
+      document.querySelectorAll(selector).forEach(link=>{
+        link.insertAdjacentHTML('afterbegin','<svg class="pixel-glyph" viewBox="0 0 12 12" aria-hidden="true"><path fill-rule="evenodd" d="'+path+'"/></svg>');
+      });
+    }
+  },{once:true});
   document.querySelector('.effect-options').insertAdjacentHTML('afterbegin',
     '<button type="button" data-effect="pixelated" aria-pressed="false"><span class="effect-sample pixelated" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor"><path d="'+glyphs['.nav-game,.launch-tile[href="#all"]']+'" fill-rule="evenodd"/></svg></span>Pixelated</button>'+
     '<button type="button" data-effect="aurora" aria-pressed="false"><span class="effect-sample" aria-hidden="true"><svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 9Q7 2 12 7T22 5M2 14Q7 7 12 12T22 10M2 19Q7 12 12 17T22 15"/></svg></span>Aurora</button>'+

@@ -54,14 +54,60 @@ function challenges(now){
  }
  return {daily:make(3,p.dayIndex,p.day,'daily'),weekly:make(6,Math.floor(p.monday/7),p.week,'weekly'),period:p};
 }
+// Casino milestones are permanent, outside the daily/weekly rotation.
+const casinoAwards=[
+ ['jackpot','Jackpot · Land 777 in Slots',500],
+ ['floor:2','Neon Nights · Reach Floor 2',300],
+ ['floor:3','Beach Bound · Reach Floor 3',750],
+ ['streak:5','Hot Hand · Win 5 casino rounds in a row',100],
+ ['five-card','Five Card Charlie · Win Blackjack with at least 5 cards',300],
+ ['straight-up','Bullseye · Get a 36× return on a single Roulette number',300],
+ ['orbit','Into Orbit · Collect at 10× or higher in Rocket',250],
+ ['quads','Four of a Kind · Win Poker with four or five of a kind',300],
+ ['edge','On the Edge · Land a 12× High Risk Plinko drop',500],
+ ['salvage','Treasure Fleet · Bring up 1,000 WC in one Deep Haul round',500]
+].map(([key,title,xp])=>({id:'casino:'+key,title,game:'casino',target:key==='streak:5'?5:1,xp,current:0,completed:false}));
+const casinoById=new Map(casinoAwards.map(a=>[a.id,a]));
+export async function casinoWin(env,userId,now,data,fail){
+ const {mode,net,streak,floor,reels}=data||{};
+ const eligible=[];
+ const award=key=>eligible.push(casinoById.get("casino:"+key));
+ if(floor!==undefined){
+  if(floor!==2&&floor!==3)fail(400,'Invalid floor.');
+  award('floor:'+floor);
+ }else{
+  if(!Number.isInteger(mode)||mode<0||mode>=10||
+     !Number.isSafeInteger(net)||net<1||!Number.isSafeInteger(streak)||streak<1)
+   fail(400,'Invalid casino result.');
+  if(mode===4&&Array.isArray(reels)&&reels.length===3&&reels.every(n=>n===5)&&net%29===0)award('jackpot');
+  if(streak>=5)award('streak:5');
+  const {stake,cards}=data;
+  if(Number.isSafeInteger(stake)&&stake>0){
+   if(mode===0&&net===stake&&Array.isArray(cards)&&cards.length>=5&&cards.length<=11&&
+      new Set(cards).size===cards.length&&cards.every(n=>Number.isInteger(n)&&n>=0&&n<52)&&
+      cards.reduce((v,n)=>v+Math.min(10,n%13+1),0)<=21)award('five-card');
+   if(mode===1&&net===35*stake)award('straight-up');
+   if(mode===2&&net>=9*stake&&net<=19*stake)award('orbit');
+   if(mode===3&&net===stake&&Array.isArray(cards)&&cards.length===5&&
+      cards.every(n=>Number.isInteger(n)&&n>=0&&n<6)&&cards.some(n=>cards.filter(v=>v===n).length>=4))award('quads');
+   if(mode===5&&net===11*stake)award('edge');
+   if(mode===9&&stake===300&&net>=700&&net%20===0)award('salvage');
+  }
+ }
+ if(!eligible.length)return [];
+ const rows=await env.DB.batch(eligible.map(item=>env.DB.prepare(
+  'INSERT OR IGNORE INTO xp_events(user_id,event_key,xp,created) VALUES(?,?,?,?)'
+ ).bind(userId,'milestone:'+item.id,item.xp,now)));
+ return eligible.filter((_,i)=>rows[i].meta.changes>0).map(({title,xp})=>({title,xp}));
+}
 function lifetime(values={},playMs=0){
- return keys.flatMap(game=>{
+ return casinoAwards.map(item=>({...item})).concat(keys.flatMap(game=>{
   const g=games[game],value=values[game]||0;
   return g.tiers.map((target,i)=>{
    const completed=value>0&&(g.lower?value<=target:value>=target);
    return {id:game+':'+(g.ids?.[i]??target),title:challengeTitle(game,target),game,current:value,target,xp:(g.rewards||standard)[i],completed,...(g.lower?{lower:true}:{})};
   });
- }).concat([{id:'playtime',title:'Every 10 minutes of play',game:null,current:Math.floor(playMs/60000)%10,target:10,xp:5,completed:false}]);
+ }),[{id:'playtime',title:'Every 10 minutes of play',game:null,current:Math.floor(playMs/60000)%10,target:10,xp:5,completed:false}]);
 }
 export function progressPreview(now){
  const {daily,weekly}=challenges(now),empty=c=>({...c,current:0,completed:false});
@@ -120,6 +166,7 @@ export async function syncProgress(env,userId,now){
   const key='milestone:'+c.id;
   if(saved.has(key)){
    c.completed=true;
+   if(c.game==='casino')c.current=c.target;
    c.xp=saved.get(key);
   }else if(c.completed)earned.push(c);
  }

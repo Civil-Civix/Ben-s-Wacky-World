@@ -1,5 +1,5 @@
 import {progressAPI,featuredId,publicCareer} from './progress-api.mjs';
-import {activityProgress,captureRun,syncProgress} from './progression.mjs';
+import {casinoWin,activityProgress,captureRun,syncProgress} from './progression.mjs';
 import {arcadeGames,arcadeBoard,saveArcade} from './arcade.mjs';
 import {inappropriate,maskPublicFields} from '../moderation.mjs';
 import {phone} from './phone.mjs';
@@ -165,6 +165,10 @@ export default {
    const me=await session(request,env,now);
    if(path!=='/logout')permitted(me,now);
    if((path==='/progression/equip'||path==='/progression/pins')&&request.method==='POST')return await progressAPI({...progressArgs,me});
+   if(path==='/progression/casino'&&request.method==='POST'){
+    const awards=await casinoWin(env,me.id,now,await body(request,256),fail);
+    return json({awards});
+   }
    if(path==='/arcade/score'&&request.method==='POST'){
     const data=await body(request,256);
     const result=await saveArcade({env,me,now,data,fail,json,progressionEnabled:true});

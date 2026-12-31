@@ -11,7 +11,19 @@
   const crown=path('M28 36 42 46 50 29 58 46 72 36 66 63H34Z',gold,3)+path('M34 58H66V66H34Z',white,2)+dot(50,50,4,red);
   const eye=path('M24 50Q50 20 76 50Q50 80 24 50Z',white,3)+dot(50,50,11,ice,2)+dot(50,50,6,ink)+dot(47,47,2);
   const clock=dot(50,50,20,white,3)+path('M50 36V50L60 56','none',5);
+  // Same 17-pixel rings, center stamp and glint as the casino wallet.
+  function coinRing(radius,color){
+    let d='';
+    for(let y=-radius;y<=radius;y++){
+      const x=Math.floor(Math.sqrt(radius*radius-y*y));
+      d+='M'+(8-x)+' '+(8+y)+'h'+(2*x+1)+'v1H'+(8-x)+'Z';
+    }
+    return path(d,color);
+  }
   const icons={
+    casino:group('translate(20.25 19) scale(3.5)',
+      coinRing(8,'#a74c16')+coinRing(7,'#ffbf30')+coinRing(5,'#cf6419')+coinRing(4,'#ffda43')+
+      path('M7 5h3v7H7Z','#db7220')+path('M2 3h5v1H2ZM4 1h1v5H4Z','#fff4d3')),
     deathrun3d:path('M20 23H80V76H20Z','#502269',3)+path('M20 23L43 43H57L80 23M20 76L43 55H57L80 76M43 43V55M57 43V55','none',3,ice)+path('M24 62H42V78H24ZM59 22H77V39H59ZM23 30H34V44H23Z',red,3)+path('M52 67H62V77H52Z',gold,2),
     snowrider3d:path('M22 63 43 28 52 44 60 34 78 63Z',ice,3)+path('M33 45 43 28 53 45 45 41 40 46Z',white)+path('M29 66H65L73 58','none',5,red),
     crossyroad:path('M31 67V41H39V31H58V44H68V53H58V67Z',white,3)+path('M40 30V24H53V30Z',red)+dot(51,39,3,ink)+path('M58 45H69V51H58Z',gold),

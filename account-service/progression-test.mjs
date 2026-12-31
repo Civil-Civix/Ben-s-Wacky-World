@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {syncProgress,progressPreview,progressPeriods,captureRun,activityProgress} from './progression.mjs';
+import {casinoWin,syncProgress,progressPreview,progressPeriods,captureRun,activityProgress} from './progression.mjs';
 function fixture(){
  const db=new DatabaseSync(':memory:');
  db.exec(`
@@ -170,4 +170,32 @@ test('extra milestones keep existing keys and grant each award once',async()=>{
   assert.equal((await syncProgress(env,'a',now)).xp,state.xp);
  }
  db.close();
+});
+
+test('casino milestones lead Career, award once and preserve retired XP',async()=>{
+ const {env,db}=fixture(),fail=()=>{throw Error('invalid')};
+ const submit=data=>casinoWin(env,'a',now,data,fail);
+ db.exec("INSERT INTO xp_events VALUES('a','milestone:casino:win:2',50,1)");
+ const spin={mode:4,net:29,streak:1,reels:[5,5,5]};
+ for(const data of [{floor:1},{floor:4},{...spin,net:0},{...spin,mode:10}])await assert.rejects(submit(data),/invalid/);
+ for(const data of [{...spin,reels:[3,3,3]},{...spin,mode:2},{...spin,net:14}])assert.deepEqual(await submit(data),[]);
+ assert.equal((await submit({...spin,streak:5})).length,2);
+ for(const floor of [2,3])assert.equal((await submit({floor})).length,1);
+ for(const data of [spin,{floor:2},{floor:3},{...spin,streak:25}])assert.deepEqual(await submit(data),[]);
+ const cases=[
+  [0,10,10,[0,1,2,3,4]],[1,10,350],[2,10,90],[3,10,10,[4,4,4,4,3]],[5,10,110],[9,300,700]
+ ];
+ for(const [mode,stake,net,cards] of cases){
+  const run={mode,stake,net,cards,streak:1};
+  assert.deepEqual(await submit({...run,net:net-1}),[]);
+  assert.equal((await submit(run)).length,1);
+  assert.deepEqual(await submit(run),[]);
+ }
+ const a=await syncProgress(env,'a',now),b=await syncProgress(env,'b',now);
+ assert.ok(a.lifetime.slice(0,10).every(i=>i.game==='casino'&&i.completed&&i.current===i.target));
+ assert.equal(a.lifetime.filter(i=>i.game==='casino').length,10);
+ assert.equal(a.xp,3850);
+ assert.equal(b.xp,0);
+ assert.ok(!b.lifetime.some(i=>i.game==='casino'&&i.completed));
+ assert.ok(![...a.daily,...a.weekly].some(i=>i.game==='casino'));
 });
